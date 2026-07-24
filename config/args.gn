@@ -49,3 +49,7 @@ v8_target_cpu="x64"
 # Extra privacy
 enable_captive_portal_detection = false
 enable_reporting = false
+
+# Low-RAM: CFI needs ThinLTO; both off to avoid link OOM
+is_cfi = false
+use_cfi_icall = false
