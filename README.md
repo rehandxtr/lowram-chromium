@@ -108,6 +108,17 @@ Plus **LowRAM** extras: no VR/NaCl, `symbol_level=0`, no thin LTO (avoids link O
 - [`docs/MEMORY.md`](docs/MEMORY.md)  
 - [`docs/BUILD.md`](docs/BUILD.md)  
 
+## Night compile
+
+See **[NIGHT_BUILD.md](NIGHT_BUILD.md)**. Quick start:
+
+```bash
+source env.sh
+./scripts/prepare-night-build.sh   # features only, no compile
+export NINJA_JOBS=2
+nohup ./scripts/ungoogled-build-docker.sh > ~/chromium-lowram-build/compile-nohup.log 2>&1 &
+```
+
 ## Residual trackers & built-in adblock
 
 See **[work.md](work.md)** for the full kill-list (all browser-level items resolved).

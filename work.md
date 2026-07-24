@@ -1,5 +1,8 @@
 # LowRAM Chromium — residual tracker worklist
 
+> **Compile is stopped.** Features are integrated. For overnight build see [`NIGHT_BUILD.md`](NIGHT_BUILD.md) or run `./scripts/prepare-night-build.sh` then `./scripts/ungoogled-build-docker.sh`.
+
+
 Goal: **stop browser-level tracking** and **block web ads/trackers in-engine** (not via extension).
 
 Legend: `[x]` done · `[ ]` open · `[-]` accepted residual (documented)
@@ -25,7 +28,7 @@ Legend: `[x]` done · `[ ]` open · `[-]` accepted residual (documented)
 | A13 | Network time from Google | disable `NetworkTimeServiceQuerying` | [x] |
 | A14 | Domain substitution of Google hosts | ungoogled 17k+ paths | [x] |
 | A15 | Binary pruning of Google blobs | ungoogled pruning.list | [x] |
-| A16 | Captive portal Google check | `enable_captive_portal_detection=false` | [x] |
+| A16 | Captive portal Google check | domain substitution (GN flag removed — breaks deps) | [x] |
 | A17 | Privacy Sandbox / Topics / Fledge | features disabled + runtime flags; features.cc defaults forced off | [x] |
 | A18 | Media Router / Cast discovery | disable features + GN where possible | [x] |
 | A19 | Hyperlink auditing pings | `--no-pings` | [x] |
