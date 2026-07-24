@@ -1,0 +1,183 @@
+<style include="cr-shared-style settings-shared">
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.8125rem;
+  }
+  th, td {
+    border-bottom: var(--cr-separator-line);
+    padding: 8px 10px;
+    text-align: start;
+  }
+  th { color: var(--cr-secondary-text-color); font-weight: 500; }
+  .num { text-align: end; font-variant-numeric: tabular-nums; }
+  .actions { white-space: nowrap; }
+  .muted { color: var(--cr-secondary-text-color); }
+  .pill {
+    display: inline-block;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 0.75rem;
+    background: var(--google-grey-200);
+  }
+  @media (prefers-color-scheme: dark) {
+    .pill { background: var(--google-grey-700); }
+  }
+  .pill.hibernated { background: var(--google-blue-100); color: var(--google-blue-700); }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 20px;
+  }
+  .preset-grid {
+    display: grid;
+    gap: 8px;
+    padding: 0 20px 12px;
+  }
+</style>
+
+<!-- 1) Lightweight architecture -->
+<settings-section page-title="Lightweight architecture"
+    class="cr-centered-card-container">
+  <div class="cr-row first">
+    <div class="flex cr-padded-text">
+      <div>Memory architecture preset</div>
+      <div class="secondary">
+        Controls Memory Saver aggressiveness and related low-memory behavior.
+        Ultra-low process limits still use launch flags (restart required).
+      </div>
+    </div>
+  </div>
+  <div class="preset-grid">
+    <cr-radio-group selected="{{architecturePreset_}}"
+        on-selected-changed="onArchitectureChanged_">
+      <cr-radio-button name="balanced" class="list-item">
+        Balanced
+        <div class="secondary">Memory Saver on · medium aggressiveness</div>
+      </cr-radio-button>
+      <cr-radio-button name="low" class="list-item">
+        Low memory
+        <div class="secondary">Memory Saver on · aggressive · discard ring</div>
+      </cr-radio-button>
+      <cr-radio-button name="ultra" class="list-item">
+        Ultra low memory (recommended default)
+        <div class="secondary">
+          Aggressive Memory Saver + discard ring · process caps via LowRAM launch
+        </div>
+      </cr-radio-button>
+    </cr-radio-group>
+  </div>
+
+  <settings-toggle-button class="hr"
+      pref="{{prefs.performance_tuning.high_efficiency_mode.state}}"
+      label="Memory Saver (auto hibernate inactive tabs)"
+      sub-label="Frees RAM from background tabs when the system is under pressure"
+      numeric-unchecked-values="[[memorySaverOff_]]"
+      numeric-checked-value="[[memorySaverOn_]]">
+  </settings-toggle-button>
+
+  <div class="cr-row" hidden$="[[!isMemorySaverOn_]]">
+    <settings-radio-group class="flex"
+        pref="{{prefs.performance_tuning.high_efficiency_mode.aggressiveness}}"
+        group-aria-label="Memory Saver aggressiveness">
+      <controlled-radio-button name="0" label="Conservative"
+          pref="[[prefs.performance_tuning.high_efficiency_mode.aggressiveness]]">
+      </controlled-radio-button>
+      <controlled-radio-button name="1" label="Medium"
+          pref="[[prefs.performance_tuning.high_efficiency_mode.aggressiveness]]">
+      </controlled-radio-button>
+      <controlled-radio-button name="2" label="Aggressive"
+          pref="[[prefs.performance_tuning.high_efficiency_mode.aggressiveness]]">
+      </controlled-radio-button>
+    </settings-radio-group>
+  </div>
+
+  <settings-toggle-button class="hr"
+      pref="{{prefs.performance_tuning.discard_ring_treatment.enabled}}"
+      label="Show hibernated-tab indicator"
+      sub-label="Visual ring/treatment on tabs that have been discarded">
+  </settings-toggle-button>
+</settings-section>
+
+<!-- 2) Tab hibernation + manual control -->
+<settings-section page-title="Tab hibernation"
+    class="cr-centered-card-container">
+  <div class="cr-row first">
+    <div class="flex cr-padded-text">
+      <div>Manual memory control</div>
+      <div class="secondary">
+        Hibernate tabs immediately to free RAM. Hibernated tabs reload when you
+        click them again.
+      </div>
+    </div>
+  </div>
+  <div class="toolbar">
+    <cr-button class="action-button" on-click="onHibernateInactive_">
+      Hibernate inactive tabs
+    </cr-button>
+    <cr-button on-click="onRefreshTabs_">Refresh list</cr-button>
+    <cr-button on-click="onOpenDiscards_">Advanced hibernation manager</cr-button>
+    <cr-button on-click="onOpenTaskManager_">System task manager</cr-button>
+  </div>
+  <div class="cr-row">
+    <div class="secondary">
+      Status: [[hibernateStatus_]]
+    </div>
+  </div>
+</settings-section>
+
+<!-- 3) Per-tab CPU / RAM -->
+<settings-section page-title="Per-tab CPU / RAM"
+    class="cr-centered-card-container">
+  <div class="cr-row first">
+    <div class="flex cr-padded-text">
+      <div>Live tab resource usage</div>
+      <div class="secondary">
+        Private memory footprint of each tab’s renderer. CPU is process CPU
+        usage (shared if multiple tabs share a process). Auto-refreshes every
+        [[refreshSeconds_]]s.
+      </div>
+    </div>
+  </div>
+
+  <div style="overflow-x:auto; padding: 0 8px 12px;">
+    <table>
+      <thead>
+        <tr>
+          <th>Tab</th>
+          <th class="num">RAM</th>
+          <th class="num">CPU</th>
+          <th>State</th>
+          <th class="actions">Control</th>
+        </tr>
+      </thead>
+      <tbody>
+        <template is="dom-repeat" items="[[tabs_]]">
+          <tr>
+            <td>
+              <div>[[item.title]]</div>
+              <div class="muted">[[item.url]]</div>
+            </td>
+            <td class="num">[[item.memoryLabel]]</td>
+            <td class="num">[[item.cpuLabel]]</td>
+            <td>
+              <span class$="pill [[item.stateClass]]">[[item.stateLabel]]</span>
+            </td>
+            <td class="actions">
+              <template is="dom-if" if="[[item.canHibernate]]" restamp>
+                <cr-button on-click="onHibernateOne_">Hibernate</cr-button>
+              </template>
+              <template is="dom-if" if="[[item.isHibernated]]" restamp>
+                <cr-button on-click="onReloadOne_">Reload</cr-button>
+              </template>
+            </td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+    <div class="muted" style="padding:8px 12px;" hidden$="[[tabs_.length]]">
+      No tabs found (or still loading). Click Refresh.
+    </div>
+  </div>
+</settings-section>

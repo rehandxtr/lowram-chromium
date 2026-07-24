@@ -27,6 +27,8 @@ nohup ./scripts/ungoogled-build-docker.sh > "${LOWRAM_BUILD}/compile-nohup.log" 
 
 See **[work.md](work.md)** for the full kill-list (browser-level items resolved).
 
+**Settings → Memory Tools** (`chrome://settings/memoryTools`): lightweight architecture presets, tab hibernation with manual control, per-tab CPU/RAM.
+
 **Settings → DNS** (`chrome://settings/dns`): default **AdGuard Parental Control** DNS-over-HTTPS; user can switch to AdGuard Default, Cloudflare, Quad9, Google, system DNS, or a custom DoH URL.
 
 **Built-in adblock** (not an extension): native `URLLoaderThrottle` + EasyList/EasyPrivacy host lists (~105k domains) shipped in `adblock/lists/`. Injected via `scripts/inject-builtin-adblock.sh`.

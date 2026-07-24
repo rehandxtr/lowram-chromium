@@ -16,3 +16,13 @@
   - Custom DoH URL
 
 Injected by `scripts/inject-dns-settings.sh` into the Chromium settings WebUI.
+
+## Memory Tools tab (`chrome://settings/memoryTools`)
+
+Built-in (not an extension):
+
+1. **Lightweight architecture** — presets (Balanced / Low / Ultra) mapping to Memory Saver + discard ring
+2. **Tab hibernation** — hibernate inactive tabs, per-tab hibernate/reload, links to `chrome://discards` and Task Manager
+3. **Per-tab CPU / RAM** — live table (private memory footprint + process CPU %)
+
+Injected by `scripts/inject-memory-tools.sh`.

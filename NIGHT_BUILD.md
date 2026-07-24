@@ -48,6 +48,7 @@ tail -f "${LOWRAM_BUILD}/compile-nohup.log"
 | Low-RAM GN args | `config/args.gn` |
 | Privacy policies | `config/policies-lowram.json` |
 | Runtime flags | `flags/*.flags` |
+| Settings → Memory Tools | `chrome://settings/memoryTools` |
 | Settings → DNS tab | `chrome://settings/dns` (default AdGuard Parental Control) |
 | Tracker worklist | `work.md` |
 

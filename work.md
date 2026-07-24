@@ -115,3 +115,12 @@ Everything else on this list is addressed in-repo.
 | E2 | Default AdGuard Parental Control DoH | [x] `https://family.adguard-dns.com/dns-query` |
 | E3 | User can switch provider | [x] AdGuard / Cloudflare / Quad9 / Google / System / Custom |
 | E4 | DoH not feature-disabled | [x] removed from disable-features lists |
+
+## F. Embedded Memory Tools
+
+| ID | Item | Status |
+|----|------|--------|
+| F1 | Lightweight architecture presets | [x] Settings → Memory Tools |
+| F2 | Tab hibernation + manual control | [x] Hibernate inactive / per-tab |
+| F3 | Per-tab CPU / RAM table | [x] Live refresh via PerformanceHandler |
+| F4 | Default Memory Saver aggressive | [x] prefs default when patch matches |

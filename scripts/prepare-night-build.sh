@@ -27,6 +27,8 @@ echo "[2/6] Injecting built-in adblock + privacy defaults..."
 "$ROOT/scripts/inject-builtin-adblock.sh" "${LOWRAM_SRC}"
 echo "[2b/6] Injecting DNS settings tab (AdGuard Parental default)..."
 "$ROOT/scripts/inject-dns-settings.sh" "${LOWRAM_SRC}"
+echo "Injecting Memory Tools (architecture / hibernation / per-tab)..."
+"$ROOT/scripts/inject-memory-tools.sh" "${LOWRAM_SRC}"
 
 # 3) Ship filter lists next to out dir
 echo "[3/6] Shipping adblock lists..."
