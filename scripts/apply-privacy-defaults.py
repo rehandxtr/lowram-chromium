@@ -109,10 +109,7 @@ changes.append("forced_command_line_flags.txt")
 args = SRC / "out" / "Default" / "args.gn"
 if args.exists():
     t = args.read_text(encoding="utf-8", errors="replace")
-    if "enable_captive_portal_detection" not in t:
-        t += "\nenable_captive_portal_detection=false\n"
         args.write_text(t, encoding="utf-8")
-        changes.append("args.gn captive portal off")
 
 print("Privacy defaults applied:")
 for c in changes:
