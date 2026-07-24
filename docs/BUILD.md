@@ -1,56 +1,38 @@
-# Building LowRAM Chromium
+# Building (ungoogled + LowRAM)
 
-## Why not just `git clone` the GitHub fork?
+## Paths
 
-[rehandxtr/chromium](https://github.com/rehandxtr/chromium) is a full fork of the GitHub mirror. Real builds still need:
-
-1. **depot_tools** (`fetch`, `gclient`, `gn`, `autoninja`)
-2. **DEPS** third_party checkouts (tens of GB beyond `src/`)
-3. Often **googlesource.com** for reliable `gclient sync`
-
-Use the GitHub fork for browsing history, PRs, and optional `git remote` push of your patched branches.
-
-## Disk layout
-
-```
-~/depot_tools/
-~/chromium-src/          # LOWRAM_SRC
-  .gclient
-  src/                   # main tree
-    out/LowRAM/          # build output
-```
-
-## 8 GB RAM machines (including this WSL host)
+| Variable | Default | Notes |
+|----------|---------|-------|
+| `LOWRAM_ROOT` | `/mnt/d/lowram-chromium-work/lowram-chromium` | Git packaging repo |
+| `LOWRAM_UG` | `.../ungoogled-chromium` | Privacy patch set |
+| `LOWRAM_BUILD` | `/home/rehan/chromium-lowram-build` | Source + ninja out |
+| `NINJA_JOBS` | `2` | Use 2 on 8GB RAM + 24GB swap |
 
 ```bash
-export NINJA_JOBS=2
-# Consider zram or 16GB+ swap
-./scripts/build.sh
+source /mnt/d/lowram-chromium-work/lowram-chromium/env.sh
 ```
 
-Linking `chrome` can still peak high; if OOM-killed, add swap:
+## Pipeline
 
-```bash
-sudo fallocate -l 16G /swapfile
-sudo chmod 600 /swapfile
-sudo mkswap /swapfile
-sudo swapon /swapfile
+```
+ungoogled-prepare.sh
+  downloads.py retrieve/unpack
+  prune_binaries.py
+  patches.py apply  (ungoogled + portablelinux + lowram)
+  domain_substitution.py apply
+  write config/args.gn
+
+ungoogled-build-docker.sh | ungoogled-build-native.sh
+  toolchain (clang/rust/sysroot)
+  gn gen
+  ninja -j$NINJA_JOBS chrome
 ```
 
-## Windows
+## Swap
 
-Prefer building on Linux/WSL2. Native Windows builds need Visual Studio and different depot_tools setup — see upstream Chromium docs.
+Without ~24GB swap, link/compile will OOM-kill on 8GB hosts.
 
-## Time
+## Disk
 
-Cold build: often **4–12+ hours** depending on CPU. Incremental is much faster.
-
-## Updating
-
-```bash
-./scripts/sync-and-patch.sh <new-tag>
-./scripts/configure.sh
-./scripts/build.sh
-```
-
-Refresh failing patches under `patches/**` when hunks miss.
+Expect **40–80+ GB** under `LOWRAM_BUILD` after a full build. That is why the tree is **not** on D: (~96GB free and slow).

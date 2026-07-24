@@ -1,0 +1,15 @@
+# LowRAM Chromium environment — source this:  source env.sh
+export LOWRAM_ROOT="/mnt/d/lowram-chromium-work/lowram-chromium"
+export LOWRAM_WORK="/mnt/d/lowram-chromium-work"
+export LOWRAM_UG="/mnt/d/lowram-chromium-work/ungoogled-chromium"
+export LOWRAM_UG_PORTABLE="/mnt/d/lowram-chromium-work/ungoogled-chromium-portablelinux"
+# Heavy build tree lives on WSL ext4 (D: only has ~96GB free + slow 9p I/O)
+export LOWRAM_BUILD="/home/rehan/chromium-lowram-build"
+export LOWRAM_SRC="$LOWRAM_BUILD/src"
+export LOWRAM_OUT="$LOWRAM_SRC/out/LowRAM"
+export UNGOOGLED_DIR="$LOWRAM_UG"
+export NINJA_JOBS="${NINJA_JOBS:-2}"
+export PATH="${DEPOT_TOOLS:-$HOME/depot_tools}:$PATH"
+echo "LOWRAM_ROOT=$LOWRAM_ROOT"
+echo "LOWRAM_BUILD=$LOWRAM_BUILD (chromium source/build)"
+echo "NINJA_JOBS=$NINJA_JOBS"

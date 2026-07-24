@@ -1,53 +1,28 @@
-# Tracking removal
+# Tracking removal (ungoogled-chromium based)
 
-Browser-level telemetry is different from **website** trackers (ads, pixels). This project focuses on the browser itself.
+We ship **ungoogled-chromium** as the privacy core (version in `../ungoogled-chromium/chromium_version.txt`).
 
-## Categories we disable
+## Pipeline
 
-### 1. Metrics & crash uploads
-| Mechanism | Action |
-|-----------|--------|
-| UMA / UKM | Default off via policy + flags |
-| Crashpad / Breakpad upload | `--disable-breakpad`, `--disable-crash-reporter` |
-| Domain reliability | `--disable-domain-reliability` |
+1. **pruning.list** — delete prebuilt blobs tied to Google services  
+2. **patches/** — code changes removing Google integration  
+3. **domain_substitution.list** — rewrite Google host strings in source so phone-home URLs break/compile out  
+4. **flags.gn** — empty API keys, `safe_browsing_mode=0`, `enable_reporting=false`, etc.  
+5. **LowRAM policies/flags** — runtime: no metrics, no sync, kill Topics/Fledge, etc.
 
-### 2. Field trials / variations
-Google ships remote feature configs. We:
-- Set `disable_fieldtrial_testing_config = true` in GN
-- Stub seed fetch (patch intent in `patches/privacy/0003-*`)
-- Avoid Google variations endpoints in domain list
+## Categories
 
-### 3. Google cloud features (need API keys)
-Empty/`no` API keys in `args.gn` disable or degrade:
-- Sync, Translate, many suggestions, Chrome Web Store helpers, etc.
+| Layer | Mechanism |
+|-------|-----------|
+| Build | ungoogled patches + domain sub + GN flags |
+| Runtime | `flags/privacy.flags` + `flags/lowram.flags` |
+| Enterprise | `config/policies-lowram.json` |
 
-### 4. Ad-tech web platform APIs
-Runtime-disabled where possible:
-- Topics API (`BrowsingTopics`)
-- FLEDGE / Protected Audience (`Fledge`, `InterestGroupStorage`)
-- Related “Privacy Sandbox” trial features
+## Website trackers
 
-### 5. Network phone-home hosts
-See `config/domain-blocklist.txt`. Full DNS blackhole of `*.google.com` **will break** many legitimate sites; we list specific telemetry/update hosts for packaging and optional network filters.
+Still use **uBlock Origin**. This project strips **browser-level** Google dependency, not every ad network on the web.
 
-## What we intentionally keep (default)
+## Credits
 
-| Item | Why |
-|------|-----|
-| HTTPS / cert verification | Security |
-| Basic Safe Browsing level (policy=1) | Optional; set 0 if you want offline-only (weaker) |
-| Password manager local store | Usability |
-| Hardware acceleration | Performance on low-end often *better* with GPU |
-
-## Website tracking
-
-Install **uBlock Origin** (or similar) in the built browser. LowRAM Chromium does not ship a full adblocker content pipeline.
-
-## Comparison
-
-| Project | Privacy | Low RAM focus |
-|---------|---------|---------------|
-| Stock Chromium | Partial | No |
-| ungoogled-chromium | Strong | No |
-| Brave | Strong + shields | Medium |
-| **LowRAM Chromium** | Strong intent | **Yes** |
+[ungoogled-software/ungoogled-chromium](https://github.com/ungoogled-software/ungoogled-chromium)  
+[ungoogled-chromium-portablelinux](https://github.com/ungoogled-software/ungoogled-chromium-portablelinux)
