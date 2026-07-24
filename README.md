@@ -115,9 +115,10 @@ Plus **LowRAM** extras: no VR/NaCl, `symbol_level=0`, no thin LTO (avoids link O
 | Fork chromium → rehandxtr/chromium | Done |
 | Move packaging → D: | Done |
 | Vendor ungoogled + portablelinux | Done |
-| 24GB swap | **You:** `wsl --shutdown` or sudo swap script |
-| Prepare/ungoogled source tree | Run `ungoogled-prepare.sh` |
-| Full compile | After swap; expect many hours |
+| 24GB swap | Done |
+| Prepare/ungoogled source tree | Done (local) |
+| Full compile (local) | **In progress** (`~/chromium-lowram-build/compile.log`) |
+| GitHub Actions multi-part build | **Actions → Build LowRAM Chromium → Run workflow** |
 
 ## License
 
