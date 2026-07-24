@@ -1,0 +1,21 @@
+# LowRAM built-in adblock (not an extension)
+source_set("lowram_adblock") {
+  sources = [
+    "lowram_adblock_prefs.cc",
+    "lowram_adblock_prefs.h",
+    "lowram_adblock_service.cc",
+    "lowram_adblock_service.h",
+    "lowram_adblock_throttle.cc",
+    "lowram_adblock_throttle.h",
+  ]
+  deps = [
+    "//base",
+    "//components/prefs",
+    "//content/public/browser",
+    "//net",
+    "//services/network/public/cpp",
+    "//services/network/public/mojom",
+    "//third_party/blink/public/common",
+    "//url",
+  ]
+}

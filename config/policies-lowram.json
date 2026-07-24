@@ -2,7 +2,8 @@
   "MetricsReportingEnabled": false,
   "CloudReportingEnabled": false,
   "SafeBrowsingExtendedReportingEnabled": false,
-  "SafeBrowsingProtectionLevel": 1,
+  "SafeBrowsingProtectionLevel": 0,
+  "SafeBrowsingEnabled": false,
   "UrlKeyedAnonymizedDataCollectionEnabled": false,
   "SpellCheckServiceEnabled": false,
   "TranslateEnabled": false,
@@ -32,5 +33,12 @@
   "HomepageIsNewTabPage": true,
   "RestoreOnStartup": 5,
   "PromotionalTabsEnabled": false,
-  "UserFeedbackAllowed": false
+  "UserFeedbackAllowed": false,
+  "NetworkPredictionOptions": 2,
+  "DnsOverHttpsMode": "off",
+  "HttpsOnlyMode": "force_enabled",
+  "DefaultThirdPartyStoragePartitioningSetting": 2,
+  "PaymentMethodQueryEnabled": false,
+  "WebRtcIPHandling": "disable_non_proxied_udp",
+  "AudioSandboxEnabled": true
 }

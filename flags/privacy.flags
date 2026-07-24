@@ -1,4 +1,4 @@
-# Privacy / anti-tracking runtime flags
+# Privacy / anti-tracking runtime flags (built-in adblock is separate C++ module)
 
 --disable-breakpad
 --disable-crash-reporter
@@ -7,16 +7,17 @@
 --disable-component-update
 --disable-default-apps
 --disable-sync
---disable-features=AutofillServerCommunication,CertificateTransparencyComponentUpdater,OptimizationHints,InterestGroupStorage,Fledge,BrowsingTopics,PrivacySandboxSettings4,TranslateUI,NetworkTimeServiceQuerying
-
-# No first-run / promo spam
+--no-pings
+--disable-background-networking
+--metrics-recording-only
+--disable-metrics-reporting
 --no-first-run
 --no-default-browser-check
 --disable-search-engine-choice-screen
 
-# Metrics
---metrics-recording-only
---disable-metrics-reporting
+# Fingerprinting noise (ungoogled features)
+--fingerprinting-canvas-image-data-noise
+--fingerprinting-canvas-measuretext-noise
+--fingerprinting-client-rects-noise
 
-# Prefer system DNS / less Google resolver behaviour where applicable
---disable-features=DnsOverHttps
+--disable-features=AutofillServerCommunication,CertificateTransparencyComponentUpdater,OptimizationHints,InterestGroupStorage,Fledge,BrowsingTopics,PrivacySandboxSettings4,TranslateUI,NetworkTimeServiceQuerying,DnsOverHttps,FedCm,IdleDetection,ClientHints,MediaRouter,DialMediaRouteProvider,GlobalMediaControls,WebRtcHideLocalIpsWithMdns,PartitionedCookies

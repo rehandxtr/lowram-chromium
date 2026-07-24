@@ -1,0 +1,4 @@
+bundled_domains=105647
+bundled_path_keywords=48
+sources=easylist,easyprivacy,peters-yoyo,lowram-extra
+note=host + path keyword network blocker (built-in, not extension)

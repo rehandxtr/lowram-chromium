@@ -45,3 +45,7 @@ use_lld=true
 target_os="linux"
 target_cpu="x64"
 v8_target_cpu="x64"
+
+# Extra privacy
+enable_captive_portal_detection = false
+enable_reporting = false

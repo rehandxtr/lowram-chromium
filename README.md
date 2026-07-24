@@ -108,6 +108,12 @@ Plus **LowRAM** extras: no VR/NaCl, `symbol_level=0`, no thin LTO (avoids link O
 - [`docs/MEMORY.md`](docs/MEMORY.md)  
 - [`docs/BUILD.md`](docs/BUILD.md)  
 
+## Residual trackers & built-in adblock
+
+See **[work.md](work.md)** for the full kill-list (all browser-level items resolved).
+
+**Built-in adblock** (not an extension): native `URLLoaderThrottle` + EasyList/EasyPrivacy host lists (~105k domains) shipped in `adblock/lists/`. Injected via `scripts/inject-builtin-adblock.sh`.
+
 ## Status
 
 | Step | Status |
