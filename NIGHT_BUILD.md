@@ -40,6 +40,7 @@ ls -lh ~/chromium-lowram-build/src/out/Default/chrome
 | Privacy policies | `config/policies-lowram.json` |
 | Runtime flags | `flags/*.flags` + `lowram/forced_command_line_flags.txt` |
 | Tracker worklist | `work.md` |
+| Settings → DNS tab | `chrome://settings/dns` (default AdGuard Parental Control) |
 
 ## Stop a running compile
 

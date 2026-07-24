@@ -123,6 +123,8 @@ nohup ./scripts/ungoogled-build-docker.sh > ~/chromium-lowram-build/compile-nohu
 
 See **[work.md](work.md)** for the full kill-list (all browser-level items resolved).
 
+**Settings → DNS** (`chrome://settings/dns`): default **AdGuard Parental Control** DNS-over-HTTPS; user can switch to AdGuard Default, Cloudflare, Quad9, Google, system DNS, or a custom DoH URL.
+
 **Built-in adblock** (not an extension): native `URLLoaderThrottle` + EasyList/EasyPrivacy host lists (~105k domains) shipped in `adblock/lists/`. Injected via `scripts/inject-builtin-adblock.sh`.
 
 ## Status

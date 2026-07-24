@@ -105,3 +105,13 @@ ls out/Default/adblock/bundled_domains.txt
 5. **OS / network level** (ISP DPI, etc.)  
 
 Everything else on this list is addressed in-repo.
+---
+
+## E. Settings UI features
+
+| ID | Item | Status |
+|----|------|--------|
+| E1 | Settings → DNS tab | [x] `chrome://settings/dns` |
+| E2 | Default AdGuard Parental Control DoH | [x] `https://family.adguard-dns.com/dns-query` |
+| E3 | User can switch provider | [x] AdGuard / Cloudflare / Quad9 / Google / System / Custom |
+| E4 | DoH not feature-disabled | [x] removed from disable-features lists |

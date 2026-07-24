@@ -23,15 +23,17 @@ else
 fi
 
 # 2) Inject built-in adblock + privacy defaults (idempotent)
-echo "[2/5] Injecting built-in adblock + privacy defaults..."
+echo "[2/6] Injecting built-in adblock + privacy defaults..."
 "$ROOT/scripts/inject-builtin-adblock.sh" "${LOWRAM_SRC}"
+echo "[2b/6] Injecting DNS settings tab (AdGuard Parental default)..."
+"$ROOT/scripts/inject-dns-settings.sh" "${LOWRAM_SRC}"
 
 # 3) Ship filter lists next to out dir
-echo "[3/5] Shipping adblock lists..."
+echo "[3/6] Shipping adblock lists..."
 "$ROOT/scripts/ship-adblock-lists.sh" "${LOWRAM_SRC}/out/Default"
 
 # 4) Write final GN args
-echo "[4/5] Writing GN args..."
+echo "[4/6] Writing GN args..."
 mkdir -p "${LOWRAM_SRC}/out/Default"
 cp "$ROOT/config/args.gn" "${LOWRAM_SRC}/out/Default/args.gn"
 # forced CLI flags file for launch
@@ -55,12 +57,12 @@ cat > "${LOWRAM_SRC}/lowram/forced_command_line_flags.txt" << 'FLAGS'
 --enable-low-end-device-mode
 --renderer-process-limit=3
 --process-per-site
---disable-features=AutofillServerCommunication,CertificateTransparencyComponentUpdater,OptimizationHints,InterestGroupStorage,Fledge,BrowsingTopics,PrivacySandboxSettings4,TranslateUI,NetworkTimeServiceQuerying,DnsOverHttps,FedCm,IdleDetection,ClientHints,MediaRouter,DialMediaRouteProvider,GlobalMediaControls,WebRtcHideLocalIpsWithMdns,PartitionedCookies,BackForwardCache,HeavyAdIntervention,AcceptCHFrame,TabHoverCardImages
+--disable-features=AutofillServerCommunication,CertificateTransparencyComponentUpdater,OptimizationHints,InterestGroupStorage,Fledge,BrowsingTopics,PrivacySandboxSettings4,TranslateUI,NetworkTimeServiceQuerying,FedCm,IdleDetection,ClientHints,MediaRouter,DialMediaRouteProvider,GlobalMediaControls,WebRtcHideLocalIpsWithMdns,PartitionedCookies,BackForwardCache,HeavyAdIntervention,AcceptCHFrame,TabHoverCardImages
 --enable-features=HighEfficiencyModeAvailable,MemorySaverMode,DiscardTabWithHighMemoryUsage,ParallelDownloading
 FLAGS
 
 # 5) Sanity checks
-echo "[5/5] Sanity checks..."
+echo "[5/6] Sanity checks..."
 python3 - <<'PY'
 from pathlib import Path
 src = Path.home() / "chromium-lowram-build/src"

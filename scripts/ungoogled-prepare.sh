@@ -69,6 +69,7 @@ fi
 
 echo "==> Injecting built-in adblock + privacy defaults..."
 "$ROOT/scripts/inject-builtin-adblock.sh" "$SRC"
+"$ROOT/scripts/inject-dns-settings.sh" "$SRC"
 "$ROOT/scripts/ship-adblock-lists.sh" "$SRC/out/Default" || true
 
 echo "==> Writing GN args to $OUT/args.gn"

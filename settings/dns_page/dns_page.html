@@ -1,0 +1,119 @@
+<style include="cr-shared-style settings-shared">
+  .provider-desc {
+    color: var(--cr-secondary-text-color);
+    font-size: 0.8125rem;
+    margin-top: 2px;
+  }
+  .custom-row {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+    padding: 8px 0 8px 36px;
+  }
+  cr-input {
+    flex: 1;
+  }
+  .note {
+    color: var(--cr-secondary-text-color);
+    font-size: 0.8125rem;
+    padding: 12px 20px 4px;
+  }
+</style>
+
+<settings-section page-title="DNS" class="cr-centered-card-container">
+  <div class="cr-row first">
+    <div class="flex cr-padded-text">
+      <div>Secure DNS (DNS-over-HTTPS)</div>
+      <div class="secondary">
+        Choose who resolves domain names for this browser. Default is AdGuard
+        Parental Control (blocks adult content and trackers at DNS level).
+      </div>
+    </div>
+  </div>
+
+  <div class="cr-row">
+    <cr-radio-group selected="{{selectedProvider_}}"
+        on-selected-changed="onProviderChanged_">
+
+      <cr-radio-button name="adguard_family" class="list-item">
+        AdGuard Parental Control
+        <div class="provider-desc">
+          Default · Blocks adult sites, malware &amp; trackers
+          (family.adguard-dns.com)
+        </div>
+      </cr-radio-button>
+
+      <cr-radio-button name="adguard_default" class="list-item">
+        AdGuard DNS (default)
+        <div class="provider-desc">
+          Blocks ads &amp; trackers only — no adult filter
+        </div>
+      </cr-radio-button>
+
+      <cr-radio-button name="adguard_nonfiltering" class="list-item">
+        AdGuard Non-filtering
+        <div class="provider-desc">
+          Encrypted DNS, no content blocking
+        </div>
+      </cr-radio-button>
+
+      <cr-radio-button name="cloudflare" class="list-item">
+        Cloudflare (1.1.1.1)
+        <div class="provider-desc">Fast public DoH resolver</div>
+      </cr-radio-button>
+
+      <cr-radio-button name="cloudflare_family" class="list-item">
+        Cloudflare Family
+        <div class="provider-desc">Blocks malware &amp; adult content</div>
+      </cr-radio-button>
+
+      <cr-radio-button name="quad9" class="list-item">
+        Quad9
+        <div class="provider-desc">Security-focused public DNS</div>
+      </cr-radio-button>
+
+      <cr-radio-button name="google" class="list-item">
+        Google Public DNS
+        <div class="provider-desc">dns.google (sends queries to Google)</div>
+      </cr-radio-button>
+
+      <cr-radio-button name="system" class="list-item">
+        System / OS default
+        <div class="provider-desc">
+          Use your operating system’s DNS (Secure DNS off)
+        </div>
+      </cr-radio-button>
+
+      <cr-radio-button name="custom" class="list-item">
+        Custom DoH URL
+        <div class="provider-desc">
+          Paste any DNS-over-HTTPS template (https://…/dns-query)
+        </div>
+      </cr-radio-button>
+    </cr-radio-group>
+  </div>
+
+  <template is="dom-if" if="[[showCustom_]]" restamp>
+    <div class="custom-row">
+      <cr-input id="customDohInput" label="Custom DoH template"
+          value="{{customTemplate_}}"
+          placeholder="https://example.com/dns-query">
+      </cr-input>
+      <cr-button class="action-button" on-click="onApplyCustom_">
+        Apply
+      </cr-button>
+    </div>
+  </template>
+
+  <div class="note">
+    Plain DNS IPs for AdGuard Parental Control (if you configure the OS instead):
+    94.140.14.15 and 94.140.15.16
+  </div>
+
+  <div class="cr-row">
+    <div class="flex cr-padded-text">
+      <div>Current mode</div>
+      <div class="secondary">[[statusText_]]</div>
+    </div>
+  </div>
+</settings-section>

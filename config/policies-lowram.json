@@ -35,7 +35,6 @@
   "PromotionalTabsEnabled": false,
   "UserFeedbackAllowed": false,
   "NetworkPredictionOptions": 2,
-  "DnsOverHttpsMode": "off",
   "HttpsOnlyMode": "force_enabled",
   "DefaultThirdPartyStoragePartitioningSetting": 2,
   "PaymentMethodQueryEnabled": false,
