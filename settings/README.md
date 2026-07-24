@@ -35,3 +35,19 @@ Injected by `scripts/inject-memory-tools.sh`.
 3. **Multiple profiles** — list profiles + open profile manager  
 
 Injected by `scripts/inject-workspaces.sh`.
+
+
+## Tabs tab (`chrome://settings/tabFeatures`)
+
+- Vertical tabs (Chromium `kVerticalTabs` + pref)
+- Split-screen tabs (Chromium split-view)
+- Container tabs (prefs + isolation design)
+
+Injected by `scripts/inject-tab-features.sh`.
+
+## Local Host tab (`chrome://settings/localHost`)
+
+- Start/stop localhost static server
+- Absolute document root, port, localhost-only bind
+
+Injected by `scripts/inject-local-host.sh`.

@@ -12,6 +12,10 @@
 
 ---
 
+## Design decisions
+
+See **[docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md)** for architecture, performance, and file maps for every feature (adblock, DNS, memory tools, workspaces, containers, split/vertical tabs, local host).
+
 ## Test without compiling
 
 ```bash
@@ -35,6 +39,10 @@ nohup ./scripts/ungoogled-build-docker.sh > "${LOWRAM_BUILD}/compile-nohup.log" 
 ## Residual trackers & built-in adblock
 
 See **[work.md](work.md)** for the full kill-list (browser-level items resolved).
+
+**Settings → Tabs** (`chrome://settings/tabFeatures`): vertical tabs, split-screen, container tabs.
+
+**Settings → Local Host** (`chrome://settings/localHost`): localhost-only static file server.
 
 **Settings → Workspaces** (`chrome://settings/workspaces`): FE / BE / Research session spaces, instant crash restore, multi-profile manager.
 

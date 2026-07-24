@@ -134,3 +134,14 @@ Everything else on this list is addressed in-repo.
 | G2 | Save/restore tab sessions per space | [x] handler + prefs |
 | G3 | Instant restore after crash | [x] session.restore_on_startup=LAST |
 | G4 | Multiple profile support | [x] list + profile picker |
+
+
+## H. Tab UI & local hosting
+
+| ID | Item | Status |
+|----|------|--------|
+| H1 | Vertical tabs | [x] feature default on + Settings |
+| H2 | Split-screen tabs | [x] feature default on + Settings |
+| H3 | Container tabs | [x] prefs/UI v1; partition hook v2 |
+| H4 | Local website hosting | [x] Settings + handler (localhost) |
+| H5 | DESIGN_DECISIONS.md | [x] docs/DESIGN_DECISIONS.md |

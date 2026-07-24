@@ -54,6 +54,12 @@ REQUIRED=(
   settings/dns_page/dns_page.ts
   settings/memory_tools_page/memory_tools_page.ts
   settings/workspaces_page/workspaces_page.ts
+  chromium_handlers/lowram_local_host_handler.cc
+  docs/DESIGN_DECISIONS.md
+  scripts/inject-local-host.sh
+  scripts/inject-tab-features.sh
+  settings/local_host_page/local_host_page.ts
+  settings/tabs_page/tabs_page.ts
   scripts/inject-workspaces.sh
   scripts/inject-builtin-adblock.sh
   scripts/inject-dns-settings.sh
@@ -83,7 +89,7 @@ done < <(find "$ROOT/scripts" -name '*.sh' -print0 2>/dev/null)
 # ---------- 3) Python unit tests ----------
 section "3/7 Python unit tests (adblock / DNS / memory tools)"
 if command -v python3 >/dev/null 2>&1; then
-  for t in tests/test_adblock_rules.py tests/test_dns_providers.py tests/test_memory_tools_page.py tests/test_workspaces_page.py; do
+  for t in tests/test_adblock_rules.py tests/test_dns_providers.py tests/test_memory_tools_page.py tests/test_workspaces_page.py tests/test_tabs_page.py tests/test_local_host_page.py tests/test_design_decisions.py; do
     if python3 "$ROOT/$t" 2>/tmp/lowram-test-py.err; then
       ok "$t"
     else
@@ -181,6 +187,18 @@ if [[ -n "${SRC:-}" && -d "$SRC/chrome/browser" ]]; then
   else
     bad "inject-workspaces.sh"
     tail -15 /tmp/lowram-inject-ws.log | sed 's/^/         /'
+  fi
+  if "$ROOT/scripts/inject-tab-features.sh" "$SRC" >/tmp/lowram-inject-tabs.log 2>&1; then
+    ok "inject-tab-features.sh"
+  else
+    bad "inject-tab-features.sh"
+    tail -15 /tmp/lowram-inject-tabs.log | sed 's/^/         /'
+  fi
+  if "$ROOT/scripts/inject-local-host.sh" "$SRC" >/tmp/lowram-inject-lh.log 2>&1; then
+    ok "inject-local-host.sh"
+  else
+    bad "inject-local-host.sh"
+    tail -15 /tmp/lowram-inject-lh.log | sed 's/^/         /'
   fi
 
   # Verify injection markers
@@ -327,7 +345,9 @@ echo
 echo "What this does NOT cover (needs your build):"
 echo "  • Built-in adblock network blocking in a real session"
 echo "  • chrome://settings/dns and /memoryTools UI"
-echo "  • Tab hibernation / per-tab CPU-RAM handlers"
+echo "  • Tab hibernation / per-tab CPU-RAM handlers
+  • Vertical/split/container tab UI in a live window
+  • Local host file bytes over the network"
 echo
 echo "Next: night compile when ready — see NIGHT_BUILD.md"
 exit 0

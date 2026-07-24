@@ -1,0 +1,57 @@
+<style include="cr-shared-style settings-shared">
+  .status-box {
+    margin: 12px 20px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--cr-separator-color);
+    font-family: monospace;
+    font-size: 0.85rem;
+  }
+  .status-box.running {
+    border-color: var(--google-green-500);
+  }
+  .row-actions {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    padding: 8px 20px 16px;
+  }
+  cr-input { margin: 8px 20px; }
+</style>
+
+<settings-section page-title="Local website hosting"
+    class="cr-centered-card-container">
+  <div class="cr-row first">
+    <div class="flex cr-padded-text">
+      <div>Built-in static file server</div>
+      <div class="secondary">
+        Serves a local folder over HTTP for development. Default bind is
+        <strong>127.0.0.1 only</strong> (not exposed to LAN). Uses Chromium
+        <code>net::HttpServer</code> in the browser process. Stopped until you
+        start it — zero idle cost.
+      </div>
+    </div>
+  </div>
+
+  <cr-input label="Port" type="number" value="{{port_}}"
+      placeholder="8765">
+  </cr-input>
+  <cr-input label="Document root (absolute path)" value="{{rootPath_}}"
+      placeholder="/home/you/project/dist">
+  </cr-input>
+
+  <settings-toggle-button class="hr"
+      checked="{{localhostOnly_}}"
+      label="Bind to localhost only (recommended)"
+      sub-label="When off, advanced users may bind all interfaces — use carefully">
+  </settings-toggle-button>
+
+  <div class$="status-box [[statusClass_]]">
+    [[serverStatus_]]
+  </div>
+
+  <div class="row-actions">
+    <cr-button class="action-button" on-click="onStart_">Start server</cr-button>
+    <cr-button on-click="onStop_">Stop server</cr-button>
+    <cr-button on-click="onOpen_">Open in tab</cr-button>
+    <cr-button on-click="onRefreshStatus_">Refresh status</cr-button>
+  </div>
+</settings-section>

@@ -31,6 +31,10 @@ echo "Injecting Memory Tools (architecture / hibernation / per-tab)..."
 "$ROOT/scripts/inject-memory-tools.sh" "${LOWRAM_SRC}"
 echo "Injecting Workspaces (session manager / crash restore / profiles)..."
 "$ROOT/scripts/inject-workspaces.sh" "${LOWRAM_SRC}"
+echo "Injecting tab features (containers/split/vertical)..."
+"$ROOT/scripts/inject-tab-features.sh" "${LOWRAM_SRC}"
+echo "Injecting local host server..."
+"$ROOT/scripts/inject-local-host.sh" "${LOWRAM_SRC}"
 
 # 3) Ship filter lists next to out dir
 echo "[3/6] Shipping adblock lists..."

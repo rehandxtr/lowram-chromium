@@ -1,0 +1,109 @@
+<style include="cr-shared-style settings-shared">
+  .card {
+    border: 1px solid var(--cr-separator-color);
+    border-radius: 8px;
+    margin: 12px 20px;
+    padding: 12px 16px;
+  }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .muted { color: var(--cr-secondary-text-color); font-size: 0.8125rem; }
+  .pill {
+    display: inline-block; border-radius: 999px; padding: 2px 8px;
+    font-size: 0.7rem; background: var(--google-grey-200); margin-inline-end: 6px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .pill { background: var(--google-grey-700); }
+  }
+</style>
+
+<settings-section page-title="Vertical Tabs" class="cr-centered-card-container">
+  <div class="cr-row first">
+    <div class="flex cr-padded-text">
+      <div>Vertical tab strip</div>
+      <div class="secondary">
+        Uses Chromium’s native vertical tabs implementation (not a side-panel
+        clone). Enable the feature flag and the layout pref. May need a new
+        window to fully apply.
+      </div>
+    </div>
+  </div>
+  <settings-toggle-button class="hr"
+      pref="{{prefs.vertical_tabs.enabled}}"
+      label="Use vertical tabs"
+      sub-label="Tab strip on the side — denser for many tabs"
+      on-change="onVerticalTabsToggle_">
+  </settings-toggle-button>
+  <div class="cr-row">
+    <div class="secondary">[[verticalStatus_]]</div>
+  </div>
+</settings-section>
+
+<settings-section page-title="Split-screen tabs" class="cr-centered-card-container">
+  <div class="cr-row first">
+    <div class="flex cr-padded-text">
+      <div>Side-by-side tabs</div>
+      <div class="secondary">
+        Built on Chromium split-view (same engine as the toolbar split control).
+        Keeps two tabs visible without a second window.
+      </div>
+    </div>
+  </div>
+  <settings-toggle-button class="hr"
+      pref="{{prefs.lowram.split_tabs_enabled}}"
+      label="Enable split-screen tabs"
+      sub-label="Allows pairing the active tab with another tab in split view"
+      on-change="onSplitToggle_">
+  </settings-toggle-button>
+  <div class="row-actions" style="padding: 0 20px 12px;">
+    <cr-button class="action-button" on-click="onSplitActive_">
+      Split active tab
+    </cr-button>
+    <cr-button on-click="onExitSplit_">Exit split</cr-button>
+  </div>
+  <div class="cr-row">
+    <div class="secondary">[[splitStatus_]]</div>
+  </div>
+</settings-section>
+
+<settings-section page-title="Container tabs" class="cr-centered-card-container">
+  <div class="cr-row first">
+    <div class="flex cr-padded-text">
+      <div>Containers</div>
+      <div class="secondary">
+        Named cookie/storage workspaces (Personal, Work, Banking…). v1 ships
+        management UX + metadata; full StoragePartition isolation is wired in
+        the handler contract (see DESIGN_DECISIONS.md §6). Prefer Workspaces +
+        Profiles for hard isolation today.
+      </div>
+    </div>
+  </div>
+  <settings-toggle-button class="hr"
+      pref="{{prefs.lowram.containers_enabled}}"
+      label="Enable container tabs"
+      sub-label="Tag tabs with a container identity for upcoming storage isolation">
+  </settings-toggle-button>
+  <div class="row-actions" style="padding: 0 20px 8px;">
+    <cr-button on-click="onRefreshContainers_">Refresh</cr-button>
+    <cr-button class="action-button" on-click="onAddContainer_">Add container</cr-button>
+  </div>
+  <div style="padding: 0 20px 16px;">
+    <template is="dom-repeat" items="[[containers_]]">
+      <div class="card">
+        <div>
+          <span class="pill">[[item.color]]</span>
+          <strong>[[item.name]]</strong>
+          <span class="muted" hidden$="[[!item.isDefault]]"> · default</span>
+        </div>
+        <div class="muted">id: [[item.id]]</div>
+        <div class="row-actions">
+          <cr-button on-click="onSetDefaultContainer_">Set default</cr-button>
+          <cr-button on-click="onOpenInContainer_">New tab in container</cr-button>
+        </div>
+      </div>
+    </template>
+    <div class="muted" hidden$="[[containers_.length]]">No containers yet.</div>
+  </div>
+  <div class="cr-row">
+    <div class="secondary">[[containerStatus_]]</div>
+  </div>
+</settings-section>
