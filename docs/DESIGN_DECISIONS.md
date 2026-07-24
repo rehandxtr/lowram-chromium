@@ -32,6 +32,7 @@ repo (`inject-*.sh` + settings WebUI + thin C++ handlers).
 | Built-in adblock | Hash set in browser process | O(1) host check per request start |
 | Local host server | 0 when stopped | One listening socket + IO thread |
 | Vertical / split tabs | 0 when feature off | Existing Chromium tab-strip layout |
+| API Suite (`chrome://lowram-api`) | 0 when closed | One renderer; localStorage ≤200 history |
 
 ---
 
@@ -340,17 +341,90 @@ Prefs: lowram.local_host.{enabled,port,root_path,bind_localhost_only}
 
 ---
 
-## 10. Testing strategy
+## 10. Native API Development Suite (`chrome://lowram-api`)
 
-| Layer | Tool | Compile needed? |
-|-------|------|-----------------|
-| Lists / page structure / injects | `test-without-compile.sh` | No |
-| Flags smoke | `--with-browser` | Prebuilt chromium OK |
-| Containers isolation / vertical layout / split / server | Built `chrome` | Yes |
+### Decision
+Ship a **Postman-like API suite as a first-party WebUI SPA** at `chrome://lowram-api`, not as an extension and not as a separate Electron app.
+
+### Why
+- Developers already live in the browser; leaving for Postman/Insomnia breaks flow and duplicates TLS/cookie context.
+- A pure client-side suite (fetch, WebSocket, EventSource, localStorage) is **fully testable without compiling Chromium**.
+- Thin C++ surface: only `WebUIController` + resource pack + CSP overrides for `connect-src *` (CORS still applies).
+- Zero idle cost: nothing runs until the user opens the page.
+
+### Scope (v1)
+
+| Capability | Implementation |
+|------------|----------------|
+| REST | `fetch` + method/URL/params/headers/body + replay |
+| GraphQL | POST query + variables; optional introspection query |
+| gRPC | **gRPC-Web** only (browser cannot speak raw HTTP/2 gRPC) |
+| WebSocket | `WebSocket` client + message log |
+| SSE | `EventSource` monitor |
+| Collections / envs | localStorage; `{{var}}` substitution |
+| Mock server | In-page route table; `mock://` or path match intercepts REST |
+| JSON tools | Pretty / minify / validate |
+| JWT | Decode header+payload (no signature verify in-browser) |
+| OAuth 2.0 | Authorize URL builder + code exchange helper (CORS-limited) |
+| History | Last 200 requests; load / replay |
+| HAR | Import DevTools HAR → collection; export history as HAR 1.2 |
+
+### Architecture
+```
+chrome://lowram-api
+  → LowramApiSuiteUI (browser process WebUIController)
+    → WebUIDataSource (SPA: index.html, app.js, modules/*)
+      → renderer: fetch / WS / SSE to targets (CORS rules apply)
+      → localStorage: collections, environments, history, mocks
+```
+
+### Design choices
+
+| Choice | Alternative | Reason |
+|--------|-------------|--------|
+| SPA WebUI | Polymer settings subpage | Full-screen IDE-like UX; multi-protocol panels |
+| Client-side networking | Browser-process proxy for all requests | Simpler security review; cookies/CORS match real web apps |
+| gRPC-Web not raw gRPC | Embed native gRPC stack | Raw gRPC needs HTTP/2 trailers Chromium renderer cannot open freely |
+| localStorage persistence | LevelDB / prefs JSON | Enough for v1; portable offline tests |
+| Mock in renderer | Real localhost mock server | Zero ports; pairs with Local Host when needed |
+| JWT display-only | Full crypto verify | Verify needs JWKS fetch + crypto surface; out of v1 |
+
+### Performance
+- Idle (page closed): **0**.
+- Open: one settings-like renderer; storage O(history ≤ 200).
+- No background polling.
+
+### Security notes
+- CSP allows broad `connect-src` so users can hit local and remote APIs; this is intentional for a dev tool.
+- Secrets in environments live in **profile localStorage** (not synced to Google — we disable sync).
+- OAuth confidential clients still need a backend; the helper is for public clients / manual paste.
+
+### Files
+- `api_suite/webui/*` — SPA
+- `chromium_handlers/lowram_api_suite_ui.{h,cc}` — WebUI controller
+- `scripts/inject-api-suite.sh` — copy + register `chrome://lowram-api`
+- `tests/test_api_suite.py`
+
+### Residuals (v2+)
+- Sync collections across devices (optional, privacy-preserving)
+- Native gRPC via browser-process side channel
+- Cookie jar inspector tied to DevTools
+- OpenAPI import
+- Collection runner / assertions scripting
 
 ---
 
-## 11. Phased delivery matrix
+## 11. Testing strategy
+
+| Layer | Tool | Compile needed? |
+|-------|------|-----------------|
+| Lists / page structure / injects / API suite logic | `test-without-compile.sh` | No |
+| Flags smoke | `--with-browser` | Prebuilt chromium OK |
+| Containers isolation / vertical layout / split / server / chrome://lowram-api grit pack | Built `chrome` | Yes |
+
+---
+
+## 12. Phased delivery matrix
 
 | Feature | v1 (this change) | v2+ |
 |---------|------------------|-----|
@@ -358,19 +432,21 @@ Prefs: lowram.local_host.{enabled,port,root_path,bind_localhost_only}
 | Split-Screen | Enable Chromium split features + Settings | Toolbar polish / restore |
 | Vertical Tabs | Feature default on + pref Settings | Density/collapsed strip prefs |
 | Local Host | Full start/stop static server + Settings | Custom headers, SPA fallback, TLS |
+| API Suite | Full SPA + chrome:// registration + mocks/HAR/JWT/OAuth helper | OpenAPI, native gRPC, collection runner |
 
 ---
 
-## 12. Security notes
+## 13. Security notes
 
 1. **Local host** must never default to non-loopback.
 2. **Containers** must not claim isolation until partition hooks ship (UI labels v1 as “Workspace labels / upcoming isolation”).
 3. **DoH** providers can see hostnames — document provider trust.
 4. **Session restore** restores URLs only for workspaces; cookies follow profile/container rules.
+5. **API Suite** stores tokens in localStorage; treat the profile directory as sensitive. Broad `connect-src` is for developers only.
 
 ---
 
-## 13. File ownership map (inject scripts)
+## 14. File ownership map (inject scripts)
 
 | Script | Responsibility |
 |--------|----------------|
@@ -380,5 +456,6 @@ Prefs: lowram.local_host.{enabled,port,root_path,bind_localhost_only}
 | `inject-workspaces.sh` | Workspaces page + session LAST + profiles |
 | `inject-tab-features.sh` | Containers / split / vertical Settings + feature defaults |
 | `inject-local-host.sh` | Local host Settings + HttpServer handler |
+| `inject-api-suite.sh` | `chrome://lowram-api` SPA + WebUI controller |
 
 All are invoked from `prepare-night-build.sh` / `ungoogled-prepare.sh`.

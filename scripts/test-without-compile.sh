@@ -55,8 +55,14 @@ REQUIRED=(
   settings/memory_tools_page/memory_tools_page.ts
   settings/workspaces_page/workspaces_page.ts
   chromium_handlers/lowram_local_host_handler.cc
+  chromium_handlers/lowram_api_suite_ui.cc
+  chromium_handlers/lowram_api_suite_ui.h
+  api_suite/webui/index.html
+  api_suite/webui/app.js
+  api_suite/webui/modules/rest.js
   docs/DESIGN_DECISIONS.md
   scripts/inject-local-host.sh
+  scripts/inject-api-suite.sh
   scripts/inject-tab-features.sh
   settings/local_host_page/local_host_page.ts
   settings/tabs_page/tabs_page.ts
@@ -89,7 +95,7 @@ done < <(find "$ROOT/scripts" -name '*.sh' -print0 2>/dev/null)
 # ---------- 3) Python unit tests ----------
 section "3/7 Python unit tests (adblock / DNS / memory tools)"
 if command -v python3 >/dev/null 2>&1; then
-  for t in tests/test_adblock_rules.py tests/test_dns_providers.py tests/test_memory_tools_page.py tests/test_workspaces_page.py tests/test_tabs_page.py tests/test_local_host_page.py tests/test_design_decisions.py; do
+  for t in tests/test_adblock_rules.py tests/test_dns_providers.py tests/test_memory_tools_page.py tests/test_workspaces_page.py tests/test_tabs_page.py tests/test_local_host_page.py tests/test_design_decisions.py tests/test_api_suite.py; do
     if python3 "$ROOT/$t" 2>/tmp/lowram-test-py.err; then
       ok "$t"
     else
@@ -200,6 +206,12 @@ if [[ -n "${SRC:-}" && -d "$SRC/chrome/browser" ]]; then
     bad "inject-local-host.sh"
     tail -15 /tmp/lowram-inject-lh.log | sed 's/^/         /'
   fi
+  if "$ROOT/scripts/inject-api-suite.sh" "$SRC" >/tmp/lowram-inject-api.log 2>&1; then
+    ok "inject-api-suite.sh"
+  else
+    bad "inject-api-suite.sh"
+    tail -15 /tmp/lowram-inject-api.log | sed 's/^/         /'
+  fi
 
   # Verify injection markers
   checks=(
@@ -208,6 +220,8 @@ if [[ -n "${SRC:-}" && -d "$SRC/chrome/browser" ]]; then
     "chrome/browser/resources/settings/memory_tools_page/memory_tools_page.ts:Memory Tools page"
     "chrome/browser/resources/settings/workspaces_page/workspaces_page.ts:Workspaces page"
     "chrome/browser/ui/webui/settings/lowram_workspaces_handler.cc:Workspaces handler"
+    "chrome/browser/resources/lowram_api_suite/index.html:API Suite SPA"
+    "chrome/browser/ui/webui/lowram_api_suite/lowram_api_suite_ui.cc:API Suite WebUI controller"
   )
   for c in "${checks[@]}"; do
     path="${c%%:*}"
@@ -255,6 +269,14 @@ if [[ -n "${SRC:-}" && -d "$SRC/chrome/browser" ]]; then
     bad "chrome/browser/BUILD.gn has quote corruption (\"\"//)"
   else
     ok "chrome/browser/BUILD.gn has no \"\"// corruption"
+  fi
+
+  if [[ -f "$SRC/.lowram_api_suite.stamp" ]] && \
+     grep -q 'lowram-api\|LowramApiSuiteUI' \
+       "$SRC/chrome/browser/ui/webui/lowram_api_suite/lowram_api_suite_ui.h" 2>/dev/null; then
+    ok "API Suite stamp + host lowram-api present"
+  else
+    bad "API Suite inject stamp/host missing"
   fi
 else
   skip "no Chromium source tree (set LOWRAM_SRC or prepare source later)"
@@ -345,9 +367,10 @@ echo
 echo "What this does NOT cover (needs your build):"
 echo "  • Built-in adblock network blocking in a real session"
 echo "  • chrome://settings/dns and /memoryTools UI"
-echo "  • Tab hibernation / per-tab CPU-RAM handlers
-  • Vertical/split/container tab UI in a live window
-  • Local host file bytes over the network"
+echo "  • Tab hibernation / per-tab CPU-RAM handlers"
+echo "  • Vertical/split/container tab UI in a live window"
+echo "  • Local host file bytes over the network"
+echo "  • chrome://lowram-api grit pack + live fetch/WS in a built binary"
 echo
 echo "Next: night compile when ready — see NIGHT_BUILD.md"
 exit 0

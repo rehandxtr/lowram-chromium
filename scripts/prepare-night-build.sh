@@ -35,6 +35,8 @@ echo "Injecting tab features (containers/split/vertical)..."
 "$ROOT/scripts/inject-tab-features.sh" "${LOWRAM_SRC}"
 echo "Injecting local host server..."
 "$ROOT/scripts/inject-local-host.sh" "${LOWRAM_SRC}"
+echo "Injecting API Suite (chrome://lowram-api)..."
+"$ROOT/scripts/inject-api-suite.sh" "${LOWRAM_SRC}"
 
 # 3) Ship filter lists next to out dir
 echo "[3/6] Shipping adblock lists..."
@@ -139,5 +141,7 @@ Features included:
   - low-RAM process model + Memory Saver
   - metrics/sync/SB/topics/fledge disabled
   - fingerprinting noise flags
+  - Settings: DNS, Memory Tools, Workspaces, Tabs, Local Host
+  - API Suite at chrome://lowram-api (REST/GQL/gRPC-Web/WS/SSE/mocks/HAR)
 ============================================
 MSG

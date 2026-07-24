@@ -145,3 +145,19 @@ Everything else on this list is addressed in-repo.
 | H3 | Container tabs | [x] prefs/UI v1; partition hook v2 |
 | H4 | Local website hosting | [x] Settings + handler (localhost) |
 | H5 | DESIGN_DECISIONS.md | [x] docs/DESIGN_DECISIONS.md |
+
+## I. Native API Development Suite
+
+| ID | Item | Status |
+|----|------|--------|
+| I1 | chrome://lowram-api SPA | [x] `api_suite/webui/*` |
+| I2 | REST + replay + history | [x] fetch + localStorage |
+| I3 | GraphQL explore | [x] query/vars/introspect |
+| I4 | gRPC-Web client | [x] (raw gRPC residual — browser limit) |
+| I5 | WebSocket + SSE | [x] |
+| I6 | Collections + environments | [x] `{{var}}` substitution |
+| I7 | API mocking | [x] in-page mock table |
+| I8 | JSON / JWT / OAuth helpers | [x] |
+| I9 | HAR import/export | [x] HAR 1.2 |
+| I10 | inject + WebUI registration | [x] `scripts/inject-api-suite.sh` |
+| I11 | Offline unit tests | [x] `tests/test_api_suite.py` |

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LowRAM API Suite</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <aside class="sidebar">
+    <div class="brand"><span>⚡</span> LowRAM <span>API Suite</span></div>
+    <nav class="nav" id="mainNav">
+      <button data-view="rest" class="active">REST</button>
+      <button data-view="graphql">GraphQL</button>
+      <button data-view="grpc">gRPC</button>
+      <button data-view="ws">WebSocket</button>
+      <button data-view="sse">SSE</button>
+      <button data-view="mock">Mock Server</button>
+      <button data-view="tools">JSON / JWT / OAuth</button>
+      <button data-view="har">HAR Import/Export</button>
+      <button data-view="history">History</button>
+    </nav>
+    <div class="side-section">
+      <h3>Collections</h3>
+      <div id="collectionsTree"></div>
+      <div style="padding:8px;display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn" id="btnNewCollection">+ Collection</button>
+        <button class="btn" id="btnNewRequest">+ Request</button>
+      </div>
+      <h3>Environments</h3>
+      <div id="envList"></div>
+      <div style="padding:8px">
+        <button class="btn" id="btnNewEnv">+ Environment</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="toolbar">
+      <select class="env-select" id="activeEnv" title="Active environment"></select>
+      <div class="url-row" id="restUrlRow">
+        <select id="method">
+          <option>GET</option><option>POST</option><option>PUT</option>
+          <option>PATCH</option><option>DELETE</option><option>HEAD</option>
+          <option>OPTIONS</option>
+        </select>
+        <input id="url" placeholder="https://api.example.com/v1/resource  (use {{vars}})" spellcheck="false">
+        <button class="btn primary" id="btnSend">Send</button>
+        <button class="btn" id="btnSave">Save</button>
+        <button class="btn" id="btnReplay" title="Replay last request">Replay</button>
+      </div>
+    </div>
+    <div class="meta-bar" id="metaBar">
+      <span id="metaStatus">Ready</span>
+      <span id="metaTime"></span>
+      <span id="metaSize"></span>
+    </div>
+
+    <!-- REST -->
+    <div class="panels view" id="view-rest">
+      <div class="panel">
+        <div class="panel-tabs" data-tabs="req">
+          <button data-tab="params" class="active">Params</button>
+          <button data-tab="headers">Headers</button>
+          <button data-tab="body">Body</button>
+          <button data-tab="auth">Auth</button>
+        </div>
+        <div class="panel-body">
+          <div data-pane="params">
+            <table class="kv-table" id="paramsTable"><thead><tr><th>Key</th><th>Value</th><th></th></tr></thead><tbody></tbody></table>
+            <button class="btn" id="btnAddParam">Add param</button>
+          </div>
+          <div data-pane="headers" class="hidden">
+            <table class="kv-table" id="headersTable"><thead><tr><th>Key</th><th>Value</th><th></th></tr></thead><tbody></tbody></table>
+            <button class="btn" id="btnAddHeader">Add header</button>
+          </div>
+          <div data-pane="body" class="hidden">
+            <select id="bodyType"><option value="none">none</option><option value="json">JSON</option><option value="raw">raw</option><option value="form">x-www-form-urlencoded</option></select>
+            <textarea class="code" id="bodyEditor" placeholder='{"hello":"world"}'></textarea>
+          </div>
+          <div data-pane="auth" class="hidden">
+            <select id="authType">
+              <option value="none">No auth</option>
+              <option value="bearer">Bearer token</option>
+              <option value="basic">Basic</option>
+              <option value="apikey">API key header</option>
+              <option value="oauth2">OAuth 2.0 (helper)</option>
+            </select>
+            <div id="authFields" style="margin-top:8px"></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-tabs" data-tabs="res">
+          <button data-tab="response" class="active">Response</button>
+          <button data-tab="headers-out">Headers</button>
+          <button data-tab="timeline">Timeline</button>
+        </div>
+        <div class="panel-body">
+          <div data-pane="response"><pre class="code" id="responseBody">Send a request to see the response.</pre></div>
+          <div data-pane="headers-out" class="hidden"><pre class="code" id="responseHeaders"></pre></div>
+          <div data-pane="timeline" class="hidden"><pre class="code" id="responseTimeline"></pre></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GraphQL -->
+    <div class="panels view hidden" id="view-graphql">
+      <div class="panel">
+        <div class="panel-tabs"><button class="active">Query</button></div>
+        <div class="panel-body">
+          <input id="gqlUrl" placeholder="https://api.example.com/graphql" style="width:100%;margin-bottom:8px">
+          <div class="grid-2">
+            <textarea class="code" id="gqlQuery" placeholder="query { viewer { id name } }"></textarea>
+            <textarea class="code" id="gqlVars" placeholder='{"id":"1"}'></textarea>
+          </div>
+          <button class="btn primary" id="btnGqlSend" style="margin-top:8px">Execute</button>
+          <button class="btn" id="btnGqlIntrospect">Introspect</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-tabs"><button class="active">Result</button></div>
+        <div class="panel-body"><pre class="code" id="gqlResult"></pre></div>
+      </div>
+    </div>
+
+    <!-- gRPC -->
+    <div class="panels view hidden" id="view-grpc">
+      <div class="panel" style="grid-row: span 2">
+        <div class="panel-body">
+          <p class="help">
+            Browser sandboxes cannot speak raw HTTP/2 gRPC to arbitrary backends.
+            LowRAM API Suite uses <strong>gRPC-Web</strong> (or JSON-transcoded gateways).
+            Point at a gRPC-Web proxy (Envoy / grpcwebproxy) endpoint.
+          </p>
+          <input id="grpcUrl" placeholder="https://api.example.com/package.Service/Method" style="width:100%;margin:8px 0">
+          <textarea class="code" id="grpcBody" placeholder='{"field":"value"}'></textarea>
+          <div style="margin-top:8px;display:flex;gap:8px">
+            <button class="btn primary" id="btnGrpcSend">Invoke (gRPC-Web)</button>
+          </div>
+          <pre class="code" id="grpcResult" style="margin-top:8px"></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- WebSocket -->
+    <div class="panels view hidden" id="view-ws">
+      <div class="panel" style="grid-row: span 2">
+        <div class="panel-body">
+          <div class="url-row" style="margin-bottom:8px">
+            <input id="wsUrl" placeholder="wss://echo.websocket.events" style="flex:1">
+            <button class="btn primary" id="btnWsConnect">Connect</button>
+            <button class="btn danger" id="btnWsClose">Close</button>
+          </div>
+          <div class="url-row" style="margin-bottom:8px">
+            <input id="wsMsg" placeholder="Message to send" style="flex:1">
+            <button class="btn" id="btnWsSend">Send</button>
+          </div>
+          <div id="wsLog" class="code" style="min-height:280px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:8px;background:var(--bg)"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SSE -->
+    <div class="panels view hidden" id="view-sse">
+      <div class="panel" style="grid-row: span 2">
+        <div class="panel-body">
+          <div class="url-row" style="margin-bottom:8px">
+            <input id="sseUrl" placeholder="https://api.example.com/events" style="flex:1">
+            <button class="btn primary" id="btnSseStart">Listen</button>
+            <button class="btn danger" id="btnSseStop">Stop</button>
+          </div>
+          <div id="sseLog" class="code" style="min-height:280px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:8px;background:var(--bg)"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mock -->
+    <div class="panels view hidden" id="view-mock">
+      <div class="panel" style="grid-row: span 2">
+        <div class="panel-body">
+          <p class="help">In-browser API mock: define route + status + JSON body. Requests to <code>mock://</code> or matching path are served from the mock table (no network).</p>
+          <table class="kv-table" id="mockTable">
+            <thead><tr><th>Method</th><th>Path</th><th>Status</th><th>Body</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <button class="btn" id="btnAddMock" style="margin-top:8px">Add mock route</button>
+          <button class="btn primary" id="btnSaveMocks">Save mocks</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tools -->
+    <div class="panels view hidden" id="view-tools">
+      <div class="panel" style="grid-row: span 2">
+        <div class="panel-body grid-2">
+          <div>
+            <h3>JSON format / minify</h3>
+            <textarea class="code" id="jsonIn" placeholder='{"a":1}'></textarea>
+            <div style="margin:8px 0;display:flex;gap:8px">
+              <button class="btn primary" id="btnJsonPretty">Pretty</button>
+              <button class="btn" id="btnJsonMin">Minify</button>
+              <button class="btn" id="btnJsonValidate">Validate</button>
+            </div>
+            <pre class="code" id="jsonOut"></pre>
+          </div>
+          <div>
+            <h3>JWT decode</h3>
+            <textarea class="code" id="jwtIn" placeholder="eyJhbGciOi..."></textarea>
+            <button class="btn primary" id="btnJwtDecode" style="margin:8px 0">Decode</button>
+            <pre class="code" id="jwtOut"></pre>
+            <h3>OAuth 2.0 helper</h3>
+            <p class="help">Build authorize URL and exchange code (CORS permitting). For confidential clients, use a local backend.</p>
+            <input id="oauthAuthUrl" placeholder="Auth URL" style="width:100%;margin:4px 0">
+            <input id="oauthTokenUrl" placeholder="Token URL" style="width:100%;margin:4px 0">
+            <input id="oauthClientId" placeholder="Client ID" style="width:100%;margin:4px 0">
+            <input id="oauthScope" placeholder="scopes" style="width:100%;margin:4px 0">
+            <input id="oauthRedirect" placeholder="Redirect URI" style="width:100%;margin:4px 0">
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="btn primary" id="btnOauthAuth">Open authorize</button>
+              <button class="btn" id="btnOauthExchange">Exchange code</button>
+            </div>
+            <input id="oauthCode" placeholder="authorization code" style="width:100%;margin:8px 0">
+            <pre class="code" id="oauthOut"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HAR -->
+    <div class="panels view hidden" id="view-har">
+      <div class="panel" style="grid-row: span 2">
+        <div class="panel-body">
+          <p class="help">Import a HAR file (e.g. from Chrome DevTools → Network → Export HAR) or export current history as HAR 1.2.</p>
+          <input type="file" id="harFile" accept=".har,application/json">
+          <button class="btn" id="btnHarImport">Import HAR</button>
+          <button class="btn primary" id="btnHarExport">Export history as HAR</button>
+          <pre class="code" id="harOut" style="margin-top:12px"></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="panels view hidden" id="view-history">
+      <div class="panel" style="grid-row: span 2">
+        <div class="panel-body">
+          <div style="margin-bottom:8px">
+            <button class="btn danger" id="btnClearHistory">Clear history</button>
+          </div>
+          <table class="kv-table" id="historyTable">
+            <thead><tr><th>When</th><th>Method</th><th>URL</th><th>Status</th><th>ms</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
