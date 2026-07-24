@@ -32,7 +32,7 @@ repo (`inject-*.sh` + settings WebUI + thin C++ handlers).
 | Built-in adblock | Hash set in browser process | O(1) host check per request start |
 | Local host server | 0 when stopped | One listening socket + IO thread |
 | Vertical / split tabs | 0 when feature off | Existing Chromium tab-strip layout |
-| API Suite (`chrome://lowram-api`) | 0 when closed | One renderer; localStorage ≤200 history |
+| API DevTools (`chrome://devtools-api`) | 0 when closed | One renderer; localStorage ≤200 history |
 
 ---
 
@@ -341,16 +341,24 @@ Prefs: lowram.local_host.{enabled,port,root_path,bind_localhost_only}
 
 ---
 
-## 10. Native API Development Suite (`chrome://lowram-api`)
+## 10. API DevTools (`chrome://devtools-api`)
 
 ### Decision
-Ship a **Postman-like API suite as a first-party WebUI SPA** at `chrome://lowram-api`, not as an extension and not as a separate Electron app.
+Ship a **Postman-like API client as a first-party WebUI** at **`chrome://devtools-api`** (DevTools family URL, not a LowRAM-branded host and not a Settings subpage). Not an extension and not a separate Electron app.
 
 ### Why
-- Developers already live in the browser; leaving for Postman/Insomnia breaks flow and duplicates TLS/cookie context.
-- A pure client-side suite (fetch, WebSocket, EventSource, localStorage) is **fully testable without compiling Chromium**.
+- Developers expect tooling next to **DevTools** (`chrome://inspect`, net internals, etc.), not a custom product chrome page.
+- Leaving for Postman/Insomnia breaks flow and duplicates TLS/cookie context.
+- Pure client-side SPA (fetch, WebSocket, EventSource, localStorage) is **fully testable without compiling Chromium**.
 - Thin C++ surface: only `WebUIController` + resource pack + CSP overrides for `connect-src *` (CORS still applies).
 - Zero idle cost: nothing runs until the user opens the page.
+
+### URL choice
+| URL | Status |
+|-----|--------|
+| `chrome://devtools-api` | **Canonical** (this change) |
+| `chrome://lowram-api` | Removed — too product-branded |
+| Inside F12 DevTools panel | Residual v2 (devtools-frontend module) |
 
 ### Scope (v1)
 
@@ -371,7 +379,7 @@ Ship a **Postman-like API suite as a first-party WebUI SPA** at `chrome://lowram
 
 ### Architecture
 ```
-chrome://lowram-api
+chrome://devtools-api
   → LowramApiSuiteUI (browser process WebUIController)
     → WebUIDataSource (SPA: index.html, app.js, modules/*)
       → renderer: fetch / WS / SSE to targets (CORS rules apply)
@@ -402,7 +410,7 @@ chrome://lowram-api
 ### Files
 - `api_suite/webui/*` — SPA
 - `chromium_handlers/lowram_api_suite_ui.{h,cc}` — WebUI controller
-- `scripts/inject-api-suite.sh` — copy + register `chrome://lowram-api`
+- `scripts/inject-api-suite.sh` — copy + register `chrome://devtools-api`
 - `tests/test_api_suite.py`
 
 ### Residuals (v2+)
@@ -420,7 +428,7 @@ chrome://lowram-api
 |-------|------|-----------------|
 | Lists / page structure / injects / API suite logic | `test-without-compile.sh` | No |
 | Flags smoke | `--with-browser` | Prebuilt chromium OK |
-| Containers isolation / vertical layout / split / server / chrome://lowram-api grit pack | Built `chrome` | Yes |
+| Containers isolation / vertical layout / split / server / chrome://devtools-api grit pack | Built `chrome` | Yes |
 
 ---
 
@@ -442,7 +450,7 @@ chrome://lowram-api
 2. **Containers** must not claim isolation until partition hooks ship (UI labels v1 as “Workspace labels / upcoming isolation”).
 3. **DoH** providers can see hostnames — document provider trust.
 4. **Session restore** restores URLs only for workspaces; cookies follow profile/container rules.
-5. **API Suite** stores tokens in localStorage; treat the profile directory as sensitive. Broad `connect-src` is for developers only.
+5. **API DevTools** stores tokens in localStorage; treat the profile directory as sensitive. Broad `connect-src` is for developers only.
 
 ---
 
@@ -456,6 +464,6 @@ chrome://lowram-api
 | `inject-workspaces.sh` | Workspaces page + session LAST + profiles |
 | `inject-tab-features.sh` | Containers / split / vertical Settings + feature defaults |
 | `inject-local-host.sh` | Local host Settings + HttpServer handler |
-| `inject-api-suite.sh` | `chrome://lowram-api` SPA + WebUI controller |
+| `inject-api-suite.sh` | `chrome://devtools-api` SPA + WebUI controller |
 
 All are invoked from `prepare-night-build.sh` / `ungoogled-prepare.sh`.

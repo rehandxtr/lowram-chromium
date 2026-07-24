@@ -14,7 +14,7 @@
 
 ## Design decisions
 
-See **[docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md)** for architecture, performance, and file maps for every feature (adblock, DNS, memory tools, workspaces, containers, split/vertical tabs, local host, **API Suite**).
+See **[docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md)** for architecture, performance, and file maps for every feature (adblock, DNS, memory tools, workspaces, containers, split/vertical tabs, local host, **API DevTools**).
 
 ## Test without compiling
 
@@ -44,7 +44,7 @@ See **[work.md](work.md)** for the full kill-list (browser-level items resolved)
 
 **Settings → Local Host** (`chrome://settings/localHost`): localhost-only static file server.
 
-**API Suite** (`chrome://lowram-api`): native Postman-like client — REST, GraphQL, gRPC-Web, WebSocket, SSE, collections, environments, mocks, JWT/JSON/OAuth helpers, request history, HAR import/export. No separate app required.
+**API DevTools** (`chrome://devtools-api`): native Postman-like client — REST, GraphQL, gRPC-Web, WebSocket, SSE, collections, environments, mocks, JWT/JSON/OAuth helpers, request history, HAR import/export. No separate app required.
 
 **Settings → Workspaces** (`chrome://settings/workspaces`): FE / BE / Research session spaces, instant crash restore, multi-profile manager.
 
@@ -76,7 +76,7 @@ See **[work.md](work.md)** for the full kill-list (browser-level items resolved)
 config/            GN args, policies
 flags/             runtime CLI flags
 adblock/           built-in adblock engine + filter lists
-api_suite/         chrome://lowram-api SPA (Postman-like)
+api_suite/         chrome://devtools-api SPA (Postman-like)
 settings/          extra Settings UI (DNS, memory, workspaces, tabs, local host)
 chromium_handlers/ thin C++ WebUI / settings handlers
 patches/           privacy / lowmem patch series
@@ -134,7 +134,7 @@ Requirements (typical): large free disk, multi-core CPU, 8 GB+ RAM with swap (24
 | ungoogled pipeline + patches | Ready |
 | Built-in adblock | Ready |
 | Settings → DNS (AdGuard Parental default) | Ready |
-| API Suite (`chrome://lowram-api`) | Ready (inject + SPA; needs build for grit pack) |
+| API DevTools (`chrome://devtools-api`) | Ready (inject + SPA; needs build for grit pack) |
 | Low-RAM / privacy flags & policies | Ready |
 | Full compile | Run when ready — see NIGHT_BUILD.md |
 

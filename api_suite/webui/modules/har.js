@@ -43,7 +43,7 @@ export function historyToHar(history) {
   return {
     log: {
       version: "1.2",
-      creator: { name: "LowRAM API Suite", version: "1.0" },
+      creator: { name: "Chromium API DevTools", version: "1.0" },
       entries,
     },
   };

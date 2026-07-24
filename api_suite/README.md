@@ -1,6 +1,24 @@
-# LowRAM API Suite
+# API DevTools
 
-Native **Postman-like** API Development Suite served at **`chrome://lowram-api`**.
+Native Postman-like API client served at **`chrome://devtools-api`** (DevTools family URL).
+
+> Not `chrome://lowram-api` — that host was dropped in favor of a DevTools-style address.
+
+## Open (after LowRAM Chromium build)
+
+```
+chrome://devtools-api
+```
+
+Also listed under Settings → **API DevTools**, and on `chrome://chrome-urls` when inject succeeds.
+
+## Try without compiling
+
+```bash
+cd api_suite/webui
+python3 -m http.server 8765
+# open http://127.0.0.1:8765/
+```
 
 ## Features (v1)
 
@@ -20,29 +38,14 @@ Native **Postman-like** API Development Suite served at **`chrome://lowram-api`*
 | History | Last 200 requests |
 | HAR | Import to collection / export history |
 
-## Layout
-
-```
-webui/           SPA (index.html, app.js, app.css, modules/)
-handler/         Copies of WebUI controller (canonical under chromium_handlers/)
-```
-
 ## Inject
 
 ```bash
 ./scripts/inject-api-suite.sh "$LOWRAM_SRC"
 ```
 
-Also called from `ungoogled-prepare.sh` and `prepare-night-build.sh`.
+## Residual
 
-## Offline test
-
-```bash
-python3 tests/test_api_suite.py
-# or full packaging suite:
-./scripts/test-without-compile.sh
-```
-
-## Design
+Embedding as an **F12 DevTools panel** (inside the inspector dock) is v2 — requires `devtools-frontend` module work. v1 is the first-party `chrome://devtools-api` page in the same family as other developer internals.
 
 See [docs/DESIGN_DECISIONS.md](../docs/DESIGN_DECISIONS.md) §10.

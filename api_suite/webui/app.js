@@ -573,7 +573,7 @@ function init() {
     });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "lowram-api-history.har";
+    a.download = "devtools-api-history.har";
     a.click();
   };
   $("btnHarImport").onclick = async () => {

@@ -35,7 +35,7 @@ echo "Injecting tab features (containers/split/vertical)..."
 "$ROOT/scripts/inject-tab-features.sh" "${LOWRAM_SRC}"
 echo "Injecting local host server..."
 "$ROOT/scripts/inject-local-host.sh" "${LOWRAM_SRC}"
-echo "Injecting API Suite (chrome://lowram-api)..."
+echo "Injecting API Suite (chrome://devtools-api)..."
 "$ROOT/scripts/inject-api-suite.sh" "${LOWRAM_SRC}"
 
 # 3) Ship filter lists next to out dir
@@ -142,6 +142,6 @@ Features included:
   - metrics/sync/SB/topics/fledge disabled
   - fingerprinting noise flags
   - Settings: DNS, Memory Tools, Workspaces, Tabs, Local Host
-  - API Suite at chrome://lowram-api (REST/GQL/gRPC-Web/WS/SSE/mocks/HAR)
+  - API DevTools at chrome://devtools-api (REST/GQL/gRPC-Web/WS/SSE/mocks/HAR)
 ============================================
 MSG

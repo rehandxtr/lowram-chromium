@@ -146,11 +146,11 @@ Everything else on this list is addressed in-repo.
 | H4 | Local website hosting | [x] Settings + handler (localhost) |
 | H5 | DESIGN_DECISIONS.md | [x] docs/DESIGN_DECISIONS.md |
 
-## I. Native API Development Suite
+## I. API DevTools (`chrome://devtools-api`)
 
 | ID | Item | Status |
 |----|------|--------|
-| I1 | chrome://lowram-api SPA | [x] `api_suite/webui/*` |
+| I1 | chrome://devtools-api SPA | [x] `api_suite/webui/*` |
 | I2 | REST + replay + history | [x] fetch + localStorage |
 | I3 | GraphQL explore | [x] query/vars/introspect |
 | I4 | gRPC-Web client | [x] (raw gRPC residual — browser limit) |

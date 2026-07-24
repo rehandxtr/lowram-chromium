@@ -36,6 +36,7 @@ html, body {
   display: flex; align-items: center; gap: 8px;
 }
 .brand span { color: var(--accent); }
+.brand .dt-logo { color: #f29d38; font-size: 15px; }
 .nav { padding: 8px; display: flex; flex-direction: column; gap: 2px; }
 .nav button {
   background: transparent; border: 0; color: var(--muted);

@@ -75,23 +75,26 @@ class ApiSuiteStructureTest(unittest.TestCase):
 
     def test_handler_host(self):
         h = HANDLER_H.read_text(encoding="utf-8")
-        self.assertIn('kChromeUILowramApiHost[] = "lowram-api"', h)
+        self.assertIn('kChromeUIDevToolsApiHost[] = "devtools-api"', h)
         self.assertIn("LowramApiSuiteUIConfig", h)
-        self.assertIn("chrome://lowram-api", h)
+        self.assertIn("chrome://devtools-api", h)
         cc = HANDLER_CC.read_text(encoding="utf-8")
-        self.assertIn("CreateAndAddLowramApiSuiteHTMLSource", cc)
+        self.assertIn("CreateAndAddDevToolsApiHTMLSource", cc)
         self.assertIn("connect-src", cc)
-        # No nested #include inside functions
-        self.assertNotIn("#include", cc.split("CreateAndAdd")[1].split("LowramApiSuiteUI::")[0]
-                         if "CreateAndAdd" in cc else "")
+        # No nested #include inside the create function body
+        body = cc.split("CreateAndAddDevToolsApiHTMLSource")[1].split("LowramApiSuiteUI::")[0]
+        self.assertNotIn("#include", body)
 
+    
     def test_inject_idempotent_markers(self):
         sh = INJECT.read_text(encoding="utf-8")
-        self.assertIn("lowram-api", sh)
+        self.assertIn("devtools-api", sh)
         self.assertIn("LowramApiSuiteUIConfig", sh)
         self.assertIn(".lowram_api_suite.stamp", sh)
         self.assertIn("generate_grd", sh)
+        self.assertNotIn('kChromeUILowramApiHost[] = "lowram-api"', sh)
 
+    
     def test_app_js_wires_protocols(self):
         js = (WEBUI / "app.js").read_text(encoding="utf-8")
         for needle in (

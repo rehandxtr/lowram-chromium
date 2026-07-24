@@ -15,7 +15,7 @@ REQUIRED_SECTIONS = [
     "Split-Screen",
     "Vertical Tabs",
     "Local Website Hosting",
-    "Native API Development Suite",
+    "API DevTools",
     "Testing strategy",
     "File ownership map",
 ]

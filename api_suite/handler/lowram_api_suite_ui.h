@@ -1,5 +1,5 @@
 // Copyright 2026 LowRAM Chromium contributors
-// chrome://lowram-api — native API Development Suite WebUI.
+// chrome://devtools-api — native API client (DevTools family).
 
 #ifndef CHROME_BROWSER_UI_WEBUI_LOWRAM_API_SUITE_LOWRAM_API_SUITE_UI_H_
 #define CHROME_BROWSER_UI_WEBUI_LOWRAM_API_SUITE_LOWRAM_API_SUITE_UI_H_
@@ -12,8 +12,13 @@ namespace content {
 class WebUI;
 }
 
-inline constexpr char kChromeUILowramApiHost[] = "lowram-api";
-inline constexpr char kChromeUILowramApiURL[] = "chrome://lowram-api/";
+// Lives in the DevTools chrome:// family (not a LowRAM-branded host).
+inline constexpr char kChromeUIDevToolsApiHost[] = "devtools-api";
+inline constexpr char kChromeUIDevToolsApiURL[] = "chrome://devtools-api/";
+
+// Back-compat aliases (older injects / docs).
+inline constexpr char kChromeUILowramApiHost[] = "devtools-api";
+inline constexpr char kChromeUILowramApiURL[] = "chrome://devtools-api/";
 
 class LowramApiSuiteUI : public content::WebUIController {
  public:
@@ -28,7 +33,7 @@ class LowramApiSuiteUIConfig
     : public content::DefaultWebUIConfig<LowramApiSuiteUI> {
  public:
   LowramApiSuiteUIConfig()
-      : DefaultWebUIConfig(content::kChromeUIScheme, kChromeUILowramApiHost) {}
+      : DefaultWebUIConfig(content::kChromeUIScheme, kChromeUIDevToolsApiHost) {}
 };
 
 #endif  // CHROME_BROWSER_UI_WEBUI_LOWRAM_API_SUITE_LOWRAM_API_SUITE_UI_H_

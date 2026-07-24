@@ -272,11 +272,11 @@ if [[ -n "${SRC:-}" && -d "$SRC/chrome/browser" ]]; then
   fi
 
   if [[ -f "$SRC/.lowram_api_suite.stamp" ]] && \
-     grep -q 'lowram-api\|LowramApiSuiteUI' \
+     grep -q 'devtools-api\|LowramApiSuiteUI' \
        "$SRC/chrome/browser/ui/webui/lowram_api_suite/lowram_api_suite_ui.h" 2>/dev/null; then
-    ok "API Suite stamp + host lowram-api present"
+    ok "API DevTools stamp + host chrome://devtools-api present"
   else
-    bad "API Suite inject stamp/host missing"
+    bad "API DevTools inject stamp/host missing"
   fi
 else
   skip "no Chromium source tree (set LOWRAM_SRC or prepare source later)"
@@ -370,7 +370,7 @@ echo "  • chrome://settings/dns and /memoryTools UI"
 echo "  • Tab hibernation / per-tab CPU-RAM handlers"
 echo "  • Vertical/split/container tab UI in a live window"
 echo "  • Local host file bytes over the network"
-echo "  • chrome://lowram-api grit pack + live fetch/WS in a built binary"
+echo "  • chrome://devtools-api grit pack + live fetch/WS in a built binary"
 echo
 echo "Next: night compile when ready — see NIGHT_BUILD.md"
 exit 0

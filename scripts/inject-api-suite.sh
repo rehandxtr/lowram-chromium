@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Inject native API Development Suite (Postman-like) at chrome://lowram-api.
+# Inject native API Development Suite (Postman-like) at chrome://devtools-api.
 # Idempotent. Pure SPA (fetch/WS/SSE/localStorage) + thin WebUI controller.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="${1:-${LOWRAM_SRC:-$HOME/chromium-lowram-build/src}}"
 
 if [[ ! -d "$SRC/chrome/browser" ]]; then
-  echo "no chrome/browser under $SRC — skip api-suite inject (source not prepared)"
+  echo "no chrome/browser under $SRC — skip devtools-api inject (source not prepared)"
   exit 0
 fi
 
-echo "==> API Suite inject → chrome://lowram-api ..."
+echo "==> API DevTools inject → chrome://devtools-api ..."
 
 # --- 1) Resources (SPA) ---
 RES_DST="$SRC/chrome/browser/resources/lowram_api_suite"
@@ -36,10 +36,10 @@ src = Path(sys.argv[1])
 h = src / "chrome/common/webui_url_constants.h"
 if h.exists():
     t = h.read_text(encoding="utf-8", errors="replace")
-    if "kChromeUILowramApiHost" not in t:
+    if "kChromeUIDevToolsApiHost" not in t:
         extra = (
-            'inline constexpr char kChromeUILowramApiHost[] = "lowram-api";\n'
-            'inline constexpr char kChromeUILowramApiURL[] = "chrome://lowram-api/";\n\n'
+            'inline constexpr char kChromeUIDevToolsApiHost[] = "devtools-api";\n'
+            'inline constexpr char kChromeUIDevToolsApiURL[] = "chrome://devtools-api/";\n\n'
         )
         idx = t.rfind("#endif")
         if idx != -1:
@@ -51,10 +51,10 @@ if h.exists():
 cc = src / "chrome/common/webui_url_constants.cc"
 if cc.exists():
     t = cc.read_text(encoding="utf-8", errors="replace")
-    if "kChromeUILowramApiHost" not in t:
+    if "kChromeUIDevToolsApiHost" not in t:
         m = re.search(r"(kChromeHostURLs\[\s*\]\s*=\s*\{)", t)
         if m:
-            t = t[: m.end()] + "\n    chrome::kChromeUILowramApiHost," + t[m.end() :]
+            t = t[: m.end()] + "\n    chrome::kChromeUIDevToolsApiHost," + t[m.end() :]
             cc.write_text(t, encoding="utf-8")
             print("patched webui_url_constants.cc host list")
         else:
@@ -109,7 +109,7 @@ for rel in (
 
     if not registered and "GetWebUIFactoryFunction" in t:
         block = (
-            "  if (url.host_piece() == kChromeUILowramApiHost)\n"
+            "  if (url.host_piece() == kChromeUIDevToolsApiHost)\n"
             "    return &NewWebUI<LowramApiSuiteUI>;\n"
         )
         needle = "if (url.host_piece() =="
@@ -155,7 +155,7 @@ res_dir.mkdir(parents=True, exist_ok=True)
 (res_dir / "BUILD.gn").write_text(
     textwrap.dedent(
         """\
-        # LowRAM API Suite resources — chrome://lowram-api
+        # LowRAM API DevTools resources — chrome://devtools-api
         import("//tools/grit/grit_rule.gni")
         import("//ui/webui/resources/tools/generate_grd.gni")
 
@@ -211,7 +211,7 @@ if rb.exists():
 menu = src / "chrome/browser/resources/settings/settings_menu/settings_menu.html"
 if menu.exists():
     t = menu.read_text(encoding="utf-8", errors="replace")
-    if "lowram-api" not in t and 'id="apiSuite"' not in t:
+    if "devtools-api" not in t and 'id="apiSuite"' not in t:
         m = re.search(
             r'(<a role="menuitem" id="localHost" href="/localHost"[\s\S]*?</a>)', t
         )
@@ -222,17 +222,17 @@ if menu.exists():
             )
         if m:
             extra = """
-        <a role="menuitem" id="apiSuite" href="chrome://lowram-api"
+        <a role="menuitem" id="apiSuite" href="chrome://devtools-api"
             class="cr-nav-menu-item" target="_blank">
           <cr-icon icon="settings:code"></cr-icon>
-          API Suite
+          API DevTools
           <cr-ripple></cr-ripple>
         </a>"""
             menu.write_text(t[: m.end()] + extra + t[m.end() :], encoding="utf-8")
-            print("added Settings menu link → chrome://lowram-api")
+            print("added Settings menu link → chrome://devtools-api")
 
 (src / ".lowram_api_suite.stamp").write_text("ok\n", encoding="utf-8")
-print("api-suite inject complete")
+print("devtools-api inject complete")
 PY
 
-echo "Done. After build: open chrome://lowram-api"
+echo "Done. After build: open chrome://devtools-api"
