@@ -1,0 +1,40 @@
+name: Build part (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      part:
+        required: true
+        type: string
+      final:
+        required: true
+        type: boolean
+      ninja_jobs:
+        required: false
+        type: string
+        default: "2"
+    outputs:
+      status:
+        description: running or completed
+        value: ${{ jobs.chunk.outputs.status }}
+
+jobs:
+  chunk:
+    name: Ninja part ${{ inputs.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    outputs:
+      status: ${{ steps.build.outputs.status }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build
+        id: build
+        uses: ./.github/actions/build
+        with:
+          prepare-only: false
+          use-existing-image: true
+          final: ${{ inputs.final }}
+          ninja-jobs: ${{ inputs.ninja_jobs }}

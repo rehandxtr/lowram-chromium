@@ -1,0 +1,25 @@
+name: Validate packaging
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Check scripts
+        run: |
+          bash -n scripts/*.sh
+          bash -n .github/scripts/*.sh
+          test -f config/args.gn
+          test -f third_party/ungoogled-chromium/chromium_version.txt
+          test -f third_party/ungoogled-chromium-portablelinux/scripts/build.sh
+          echo "Chromium pin: $(cat third_party/ungoogled-chromium/chromium_version.txt)"
+      - name: Show LowRAM GN args
+        run: cat config/args.gn

@@ -6,3 +6,6 @@ out/
 *.swp
 .env
 /build/
+# local only
+/build/
+.github/cache/

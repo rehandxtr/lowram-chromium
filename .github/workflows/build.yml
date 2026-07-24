@@ -1,0 +1,198 @@
+name: Build LowRAM Chromium
+
+on:
+  workflow_dispatch:
+    inputs:
+      ninja_jobs:
+        description: "Ninja parallelism (2 recommended on free runners)"
+        required: false
+        default: "2"
+      max_parts:
+        description: "Max build continuation parts (each ~5h)"
+        required: false
+        default: "10"
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: lowram-chromium-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prep:
+    name: Prepare (download, ungoogle, gn gen)
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Free disk
+        run: bash .github/scripts/free-disk.sh
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./third_party/ungoogled-chromium-portablelinux/docker
+          file: ./third_party/ungoogled-chromium-portablelinux/docker/build.Dockerfile
+          tags: chromium-builder:trixie-slim
+          outputs: type=docker,dest=/tmp/chromium-builder.tar
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Upload Docker image
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-image-x86_64
+          path: /tmp/chromium-builder.tar
+          retention-days: 2
+
+      - name: Prepare source tree
+        uses: ./.github/actions/build
+        with:
+          prepare-only: true
+          use-existing-image: true
+          ninja-jobs: ${{ github.event.inputs.ninja_jobs || '2' }}
+
+  # Chained build parts — each continues ninja until binary exists or parts exhausted
+  build_01:
+    needs: prep
+    uses: ./.github/workflows/build-part.yml
+    with:
+      part: "01"
+      final: false
+      ninja_jobs: ${{ github.event.inputs.ninja_jobs || '2' }}
+
+  build_02:
+    needs: build_01
+    if: needs.build_01.outputs.status == 'running'
+    uses: ./.github/workflows/build-part.yml
+    with:
+      part: "02"
+      final: false
+      ninja_jobs: ${{ github.event.inputs.ninja_jobs || '2' }}
+
+  build_03:
+    needs: build_02
+    if: needs.build_02.outputs.status == 'running'
+    uses: ./.github/workflows/build-part.yml
+    with:
+      part: "03"
+      final: false
+      ninja_jobs: ${{ github.event.inputs.ninja_jobs || '2' }}
+
+  build_04:
+    needs: build_03
+    if: needs.build_03.outputs.status == 'running'
+    uses: ./.github/workflows/build-part.yml
+    with:
+      part: "04"
+      final: false
+      ninja_jobs: ${{ github.event.inputs.ninja_jobs || '2' }}
+
+  build_05:
+    needs: build_04
+    if: needs.build_04.outputs.status == 'running'
+    uses: ./.github/workflows/build-part.yml
+    with:
+      part: "05"
+      final: false
+      ninja_jobs: ${{ github.event.inputs.ninja_jobs || '2' }}
+
+  build_06:
+    needs: build_05
+    if: needs.build_05.outputs.status == 'running'
+    uses: ./.github/workflows/build-part.yml
+    with:
+      part: "06"
+      final: false
+      ninja_jobs: ${{ github.event.inputs.ninja_jobs || '2' }}
+
+  build_07:
+    needs: build_06
+    if: needs.build_06.outputs.status == 'running'
+    uses: ./.github/workflows/build-part.yml
+    with:
+      part: "07"
+      final: false
+      ninja_jobs: ${{ github.event.inputs.ninja_jobs || '2' }}
+
+  build_08:
+    needs: build_07
+    if: needs.build_07.outputs.status == 'running'
+    uses: ./.github/workflows/build-part.yml
+    with:
+      part: "08"
+      final: false
+      ninja_jobs: ${{ github.event.inputs.ninja_jobs || '2' }}
+
+  build_09:
+    needs: build_08
+    if: needs.build_08.outputs.status == 'running'
+    uses: ./.github/workflows/build-part.yml
+    with:
+      part: "09"
+      final: false
+      ninja_jobs: ${{ github.event.inputs.ninja_jobs || '2' }}
+
+  build_10:
+    needs: build_09
+    if: needs.build_09.outputs.status == 'running'
+    uses: ./.github/workflows/build-part.yml
+    with:
+      part: "10"
+      final: true
+      ninja_jobs: ${{ github.event.inputs.ninja_jobs || '2' }}
+
+  package:
+    name: Upload chrome binary
+    runs-on: ubuntu-latest
+    needs: [build_01, build_02, build_03, build_04, build_05, build_06, build_07, build_08, build_09, build_10]
+    if: |
+      always() && (
+        needs.build_01.outputs.status == 'completed' ||
+        needs.build_02.outputs.status == 'completed' ||
+        needs.build_03.outputs.status == 'completed' ||
+        needs.build_04.outputs.status == 'completed' ||
+        needs.build_05.outputs.status == 'completed' ||
+        needs.build_06.outputs.status == 'completed' ||
+        needs.build_07.outputs.status == 'completed' ||
+        needs.build_08.outputs.status == 'completed' ||
+        needs.build_09.outputs.status == 'completed' ||
+        needs.build_10.outputs.status == 'completed'
+      )
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-cache-x86_64
+          path: .github/cache/
+      - name: Extract chrome binary
+        run: |
+          bash .github/scripts/import-cache.sh
+          test -x build/src/out/Default/chrome
+          mkdir -p dist
+          cp build/src/out/Default/chrome dist/
+          cp build/src/out/Default/chromedriver dist/ 2>/dev/null || true
+          # strip helpers if present
+          cp build/src/out/Default/chrome_sandbox dist/ 2>/dev/null || true
+          tar -C dist -cJf lowram-chromium-linux-x64.tar.xz .
+          ls -lh lowram-chromium-linux-x64.tar.xz
+        env:
+          ARCH: x86_64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lowram-chromium-linux-x64
+          path: lowram-chromium-linux-x64.tar.xz
+          retention-days: 14

@@ -1,0 +1,6 @@
+[submodule "third_party/ungoogled-chromium"]
+	path = third_party/ungoogled-chromium
+	url = https://github.com/ungoogled-software/ungoogled-chromium.git
+[submodule "third_party/ungoogled-chromium-portablelinux"]
+	path = third_party/ungoogled-chromium-portablelinux
+	url = https://github.com/ungoogled-software/ungoogled-chromium-portablelinux.git

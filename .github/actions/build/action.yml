@@ -1,0 +1,85 @@
+name: Build LowRAM Chromium chunk
+description: Prepare or continue ninja build with cache handoff
+inputs:
+  prepare-only:
+    default: "false"
+  use-existing-image:
+    default: "false"
+  final:
+    default: "false"
+  ninja-jobs:
+    default: "2"
+outputs:
+  status:
+    description: running | completed | failed
+    value: ${{ steps.build.outputs.status }}
+runs:
+  using: composite
+  steps:
+    - name: Free disk
+      shell: bash
+      run: bash .github/scripts/free-disk.sh
+
+    - name: Download Docker image
+      if: inputs.use-existing-image == 'true'
+      uses: actions/download-artifact@v4
+      with:
+        name: docker-image-x86_64
+        path: /tmp
+
+    - name: Download build cache
+      if: inputs.prepare-only != 'true'
+      continue-on-error: false
+      uses: actions/download-artifact@v4
+      with:
+        name: build-cache-x86_64
+        path: .github/cache/
+
+    - name: Import build cache
+      if: inputs.prepare-only != 'true'
+      shell: bash
+      run: bash .github/scripts/import-cache.sh
+      env:
+        ARCH: x86_64
+
+    - name: Build chunk
+      id: build
+      shell: bash
+      env:
+        _prepare_only: ${{ inputs.prepare-only }}
+        _use_existing_image: ${{ inputs.use-existing-image }}
+        _gha_final: ${{ inputs.final }}
+        NINJA_JOBS: ${{ inputs.ninja-jobs }}
+        ARCH: x86_64
+        TASK_TIMEOUT: "18000"
+      run: |
+        set -euo pipefail
+        OUT_FILE="$(mktemp)"
+        export GITHUB_OUTPUT="$OUT_FILE"
+        bash .github/scripts/ci-build.sh
+        if grep -q 'status=' "$OUT_FILE"; then
+          cat "$OUT_FILE" >> "$GITHUB_OUTPUT"
+          echo "Parsed: $(cat "$OUT_FILE")"
+        else
+          # Fallback: detect binary
+          if [[ -x build/src/out/Default/chrome ]]; then
+            echo "status=completed" >> "$GITHUB_OUTPUT"
+          else
+            echo "status=running" >> "$GITHUB_OUTPUT"
+          fi
+        fi
+
+    - name: Export build cache
+      shell: bash
+      env:
+        ARCH: x86_64
+      run: bash .github/scripts/export-cache.sh
+
+    - name: Upload build cache
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-cache-x86_64
+        path: .github/cache/build-cache-x86_64.tar.zst
+        if-no-files-found: error
+        overwrite: true
+        retention-days: 3
