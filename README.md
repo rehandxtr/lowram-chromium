@@ -12,6 +12,15 @@
 
 ---
 
+## Test without compiling
+
+```bash
+./scripts/test-without-compile.sh
+./scripts/test-without-compile.sh --with-browser   # optional system Chromium smoke
+```
+
+See [`tests/README.md`](tests/README.md).
+
 ## Night compile
 
 See **[NIGHT_BUILD.md](NIGHT_BUILD.md)**. Quick start:
