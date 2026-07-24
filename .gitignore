@@ -1,0 +1,7 @@
+patch-apply.log
+*.pyc
+__pycache__/
+.DS_Store
+out/
+*.swp
+.env

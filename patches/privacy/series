@@ -1,0 +1,5 @@
+# Ordered privacy patches applied by scripts/apply-patches.sh
+# Patches are unified diffs against a Chromium source tree at src/
+0001-disable-google-host-resolver-prefs.patch
+0002-default-disable-metrics.patch
+0003-stub-variations-seed-fetch.patch

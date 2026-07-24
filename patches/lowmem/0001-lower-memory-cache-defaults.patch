@@ -1,0 +1,12 @@
+From: LowRAM Chromium <noreply@local>
+Subject: [PATCH] Lower default memory cache budgets for low-end
+
+Target areas (refresh per tag):
+  net/disk_cache/cache_util.cc
+  third_party/blink/renderer/platform/graphics/image_decoding_store.cc
+  components/memory_pressure/...
+
+Intent:
+  - Smaller HTTP disk cache default when --disk-cache-size not set
+  - Lower decoded image cache
+  - Earlier memory pressure signals on machines with <= 4–8 GB RAM

@@ -1,0 +1,10 @@
+From: LowRAM Chromium <noreply@local>
+Subject: [PATCH] Stub variations / field trial seed network fetch
+
+Target areas:
+  components/variations/service/variations_service.cc
+  chrome/browser/metrics/variations/...
+
+Intent:
+  - Do not download field trial seeds from Google
+  - Keep local-only trial state if any

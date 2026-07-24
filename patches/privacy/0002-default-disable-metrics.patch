@@ -1,0 +1,12 @@
+From: LowRAM Chromium <noreply@local>
+Subject: [PATCH] Default metrics reporting off
+
+Target areas (refresh per tag):
+  chrome/browser/metrics/chrome_metrics_service_client.cc
+  components/metrics/metrics_reporting_default_state.cc
+  chrome/browser/ui/startup/infobar_utils.cc
+
+Intent:
+  - MetricsReportingEnabled default false
+  - No first-run metrics opt-in nudge
+  - UKM collection default off

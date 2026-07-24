@@ -1,0 +1,3 @@
+# Compile-time feature documentation (GN args do most of the work)
+# Keep C++ stubs only when a feature has no GN kill-switch.
+README.md

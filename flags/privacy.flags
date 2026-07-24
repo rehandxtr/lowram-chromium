@@ -1,0 +1,22 @@
+# Privacy / anti-tracking runtime flags
+
+--disable-breakpad
+--disable-crash-reporter
+--disable-domain-reliability
+--disable-client-side-phishing-detection
+--disable-component-update
+--disable-default-apps
+--disable-sync
+--disable-features=AutofillServerCommunication,CertificateTransparencyComponentUpdater,OptimizationHints,InterestGroupStorage,Fledge,BrowsingTopics,PrivacySandboxSettings4,TranslateUI,NetworkTimeServiceQuerying
+
+# No first-run / promo spam
+--no-first-run
+--no-default-browser-check
+--disable-search-engine-choice-screen
+
+# Metrics
+--metrics-recording-only
+--disable-metrics-reporting
+
+# Prefer system DNS / less Google resolver behaviour where applicable
+--disable-features=DnsOverHttps

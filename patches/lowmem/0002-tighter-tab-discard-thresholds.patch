@@ -1,0 +1,11 @@
+From: LowRAM Chromium <noreply@local>
+Subject: [PATCH] More aggressive tab discard on low memory
+
+Target:
+  chrome/browser/resource_coordinator/tab_manager_delegate_*.cc
+  chrome/browser/performance_manager/...
+  components/performance_manager/...
+
+Intent:
+  - Discard background tabs sooner under moderate pressure
+  - Align with --enable-low-end-device-mode heuristics

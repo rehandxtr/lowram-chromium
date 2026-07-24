@@ -1,0 +1,68 @@
+# LowRAM Chromium — GN arguments
+# Copy to $SRC/out/LowRAM/args.gn or use scripts/configure.sh
+#
+# Focus: smaller binary, fewer features, lower runtime memory.
+# Revisit after each major Chromium bump.
+
+# --- Build size / speed ---
+is_debug = false
+is_component_build = false
+symbol_level = 0
+blink_symbol_level = 0
+v8_symbol_level = 0
+is_official_build = true
+
+# Fewer debug facilities
+enable_nacl = false
+enable_iterator_debugging = false
+
+# --- Privacy / de-Google oriented ---
+# No Google API keys in official Google sense; empty keys disable many Google cloud features
+google_api_key = "no"
+google_default_client_id = "no"
+google_default_client_secret = "no"
+
+# Field trials / metrics often rely on Google endpoints — disable where GN allows
+# (runtime flags reinforce this; see flags/privacy.flags)
+disable_fieldtrial_testing_config = true
+
+# --- Feature cuts (low-end + size) ---
+enable_vr = false
+enable_arcore = false
+enable_cardboard = false
+enable_openxr = false
+enable_remoting = false
+enable_service_discovery = false
+enable_reading_list = false
+enable_one_click_signin = false
+
+# Media: keep common web codecs; drop niche/heavy where possible
+# (adjust per platform if link errors appear)
+proprietary_codecs = false
+ffmpeg_branding = "Chromium"
+
+# PDF can be heavy; keep enabled for usability (set false if you never need PDF)
+# enable_pdf = true
+
+# Printing is useful; leave on unless you want max cuts
+# enable_print_preview = true
+
+# Widevine is proprietary DRM — off by default for FOSS + size
+enable_widevine = false
+
+# --- Platform ---
+# Linux defaults (edit for Windows/macOS)
+target_os = "linux"
+target_cpu = "x64"
+
+# Optional: thinner ICU (smaller binary; some locales break)
+# icu_use_data_file = true
+
+# Link-time optimization helps binary size; costs RAM during link.
+# On 8GB machines leave use_thin_lto = false and use lower ninja jobs.
+use_thin_lto = false
+use_lld = true
+is_clang = true
+
+# Reduce PGO machinery unless you have profiles
+chrome_pgo_phase = 0

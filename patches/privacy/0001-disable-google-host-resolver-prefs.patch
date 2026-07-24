@@ -1,0 +1,13 @@
+From: LowRAM Chromium <noreply@local>
+Subject: [PATCH] Prefer system resolver defaults / reduce Google DoH push
+
+This is a documentation-oriented patch marker. Real Chromium trees vary by
+version; scripts/apply-patches.sh will soft-fail and log if hunks miss.
+
+When refreshing against a new tag, target:
+  chrome/browser/net/stub_resolver_config_reader.cc
+  components/network_session_configurator/...
+
+Intent:
+  - Do not force Google DoH providers
+  - Default secure DNS mode to off / automatic-system unless user enables

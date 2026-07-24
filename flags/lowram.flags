@@ -1,0 +1,38 @@
+# Low-RAM runtime flags (one flag per line; # comments ok)
+# Applied by scripts/launch-lowram.sh
+
+# Treat machine as low-end: aggressive discard, leaner caches
+--enable-low-end-device-mode
+
+# Cap renderer processes (raise to 4–6 if sites break)
+--renderer-process-limit=3
+
+# One process per site (eTLD+1) instead of per tab
+--process-per-site
+
+# Memory Saver / high efficiency
+--enable-features=HighEfficiencyModeAvailable,MemorySaverMode,DiscardTabWithHighMemoryUsage,InfiniteSessionRestore
+
+# Drop heavy optional features at runtime
+--disable-features=BackForwardCache,CalculateNativeWinOcclusion,HeavyAdIntervention,InterestGroupStorage,Fledge,BrowsingTopics,OptimizationHints,NetworkTimeServiceQuerying,Translate,AutofillServerCommunication,CertificateTransparencyComponentUpdater,ClientHints,GlobalMediaControls,MediaRouter,DialMediaRouteProvider,AcceptCHFrame,AutoDeElevate,TabHoverCardImages,WebRtcHideLocalIpsWithMdns
+
+# Slightly reduce GPU process surface on weak iGPUs (comment out if UI glitches)
+# --disable-gpu-compositing
+
+# Background tabs
+--disable-background-networking
+--disable-background-timer-throttling
+--disable-renderer-backgrounding
+--disable-backgrounding-occluded-windows
+
+# Smaller disk/memory caches (values in bytes-ish / internal units — keep modest)
+--disk-cache-size=67108864
+--media-cache-size=33554432
+
+# Don't keep zombie processes
+--disable-hang-monitor
+--disable-ipc-flooding-protection
+
+# Optional SECURITY TRADE-OFF for very low RAM (uncomment only if you accept weaker isolation)
+# --disable-site-isolation-trials
+# --disable-features=IsolateOrigins,site-per-process
