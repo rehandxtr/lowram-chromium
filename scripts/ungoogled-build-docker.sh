@@ -66,9 +66,15 @@ fi
 
 fix_tool_downloading || true
 setup_toolchain
-gn_gen
 
 cd "${_src_dir}"
+# Bootstrap gn if needed
+if [ ! -x out/Default/gn ]; then
+  ./tools/gn/bootstrap/bootstrap.py -o out/Default/gn --skip-generate-buildfiles
+fi
+# Do NOT use --fail-on-unused-args (args drift across Chromium versions)
+./out/Default/gn gen out/Default
+
 echo "==> ninja start $(date -u)"
 ninja -C out/Default -j"${NINJA_JOBS}" chrome chromedriver
 echo "==> BUILD OK $(date -u)"

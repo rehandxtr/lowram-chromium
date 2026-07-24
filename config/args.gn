@@ -1,54 +1,49 @@
-# === ungoogled-chromium flags.gn ===
-chrome_pgo_phase=0
-clang_use_chrome_plugins=false
-disable_fieldtrial_testing_config=true
-enable_hangout_services_extension=false
-enable_mdns=false
-enable_remoting=false
-enable_reporting=false
-enable_service_discovery=false
-enable_widevine=false
-exclude_unwind_tables=true
-google_api_key=""
-google_default_client_id=""
-google_default_client_secret=""
-safe_browsing_mode=0
-treat_warnings_as_errors=false
-use_official_google_api_keys=false
-use_unofficial_version_number=false
-v8_drumbrake_bounds_checks=true
+# LowRAM + ungoogled GN args (Chromium 150)
 
-# === portablelinux flags.linux.gn (tweaked for low RAM) ===
-is_official_build=true
-symbol_level=0
-blink_enable_generated_code_formatting=false
-blink_symbol_level=0
-ffmpeg_branding="Chrome"
-proprietary_codecs=true
-fatal_linker_warnings=false
-rtc_use_pipewire=true
-is_clang=true
-is_debug=false
-use_kerberos=false
-use_sysroot=true
-use_vaapi=true
-use_system_libffi=false
-
-# === LowRAM extras ===
-is_component_build=false
-v8_symbol_level=0
-enable_nacl=false
-enable_vr=false
-enable_iterator_debugging=false
-use_thin_lto=false
-use_lld=true
-target_os="linux"
-target_cpu="x64"
-v8_target_cpu="x64"
-
-# Extra privacy
+# --- ungoogled core ---
+chrome_pgo_phase = 0
+clang_use_chrome_plugins = false
+disable_fieldtrial_testing_config = true
+enable_hangout_services_extension = false
+enable_mdns = false
+enable_remoting = false
 enable_reporting = false
+enable_service_discovery = false
+enable_widevine = false
+exclude_unwind_tables = true
+google_api_key = ""
+google_default_client_id = ""
+google_default_client_secret = ""
+safe_browsing_mode = 0
+treat_warnings_as_errors = false
+use_official_google_api_keys = false
+use_unofficial_version_number = false
+v8_drumbrake_bounds_checks = true
 
-# Low-RAM: CFI needs ThinLTO; both off to avoid link OOM
+# --- portable linux style ---
+is_official_build = true
+symbol_level = 0
+blink_enable_generated_code_formatting = false
+blink_symbol_level = 0
+ffmpeg_branding = "Chrome"
+proprietary_codecs = true
+fatal_linker_warnings = false
+rtc_use_pipewire = true
+is_clang = true
+is_debug = false
+use_kerberos = false
+use_sysroot = true
+use_vaapi = true
+use_system_libffi = false
+
+# --- LowRAM ---
+is_component_build = false
+v8_symbol_level = 0
+enable_iterator_debugging = false
+use_thin_lto = false
 is_cfi = false
 use_cfi_icall = false
+use_lld = true
+target_os = "linux"
+target_cpu = "x64"
+v8_target_cpu = "x64"
