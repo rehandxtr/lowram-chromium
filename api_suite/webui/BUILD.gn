@@ -1,6 +1,4 @@
-# LowRAM API Suite static resources (chrome://lowram-api).
-# Copied into chrome/browser/resources/lowram_api_suite/BUILD.gn by inject.
-
+# API DevTools resources — chrome://devtools-api
 import("//tools/grit/grit_rule.gni")
 import("//ui/webui/resources/tools/generate_grd.gni")
 
@@ -9,6 +7,7 @@ generate_grd("build_grd") {
   out_grd = "$target_gen_dir/lowram_api_suite_resources.grd"
   input_files = [
     "index.html",
+    "toolbox.html",
     "app.css",
     "app.js",
     "modules/storage.js",
@@ -19,6 +18,8 @@ generate_grd("build_grd") {
     "modules/json_tools.js",
     "modules/har.js",
     "modules/mock.js",
+    "modules/tools_registry.js",
+    "modules/toolbox.js",
   ]
   input_files_base_dir = rebase_path(".", "//")
 }

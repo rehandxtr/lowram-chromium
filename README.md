@@ -44,7 +44,7 @@ See **[work.md](work.md)** for the full kill-list (browser-level items resolved)
 
 **Settings → Local Host** (`chrome://settings/localHost`): localhost-only static file server.
 
-**API DevTools** (`chrome://devtools-api`): native Postman-like client — REST, GraphQL, gRPC-Web, WebSocket, SSE, collections, environments, mocks, JWT/JSON/OAuth helpers, request history, HAR import/export. No separate app required.
+**API DevTools** (`chrome://devtools-api`): catalog of all built-in tools. Pin them into a **Toolbox** (toolbar icon next to extensions). Open any tool from the catalog and it pops into the Toolbox. REST, GraphQL, gRPC-Web, WS, SSE, mocks, JWT/JSON/OAuth, HAR, history, collections.
 
 **Settings → Workspaces** (`chrome://settings/workspaces`): FE / BE / Research session spaces, instant crash restore, multi-profile manager.
 

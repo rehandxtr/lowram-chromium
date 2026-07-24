@@ -4,15 +4,256 @@ import { sendRest } from "./modules/rest.js";
 import { prettyJson, minifyJson, validateJson } from "./modules/json_tools.js";
 import { decodeJwt } from "./modules/jwt.js";
 import { historyToHar, harToRequests } from "./modules/har.js";
+import { searchTools, getTool, categories } from "./modules/tools_registry.js";
+import {
+  getPins,
+  isPinned,
+  addToToolbox,
+  removeFromToolbox,
+  togglePin,
+  openTool,
+  pinnedTools,
+  setPins,
+} from "./modules/toolbox.js";
 
 const state = loadState();
 let currentRequest = null;
 let lastResult = null;
 let ws = null;
 let sse = null;
+let activeToolId = null;
+let catalogFilter = "All";
 
 const $ = (id) => document.getElementById(id);
 
+function toast(msg) {
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2200);
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/* ---------- Toolbox dock ---------- */
+function renderToolboxBar() {
+  const root = $("toolboxPins");
+  if (!root) return;
+  root.innerHTML = "";
+  const pins = pinnedTools();
+  if (!pins.length) {
+    root.innerHTML =
+      '<span class="help" style="padding:0 8px">No tools pinned — browse catalog and add some</span>';
+    return;
+  }
+  for (const t of pins) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tb-pin" + (activeToolId === t.id ? " active" : "");
+    btn.innerHTML = `<span>${t.icon}</span> ${escapeHtml(t.short)}
+      <span class="x" title="Remove from Toolbox" data-rm="${t.id}">×</span>`;
+    btn.onclick = (e) => {
+      const rm = e.target.closest("[data-rm]");
+      if (rm) {
+        e.stopPropagation();
+        removeFromToolbox(rm.dataset.rm);
+        renderToolboxBar();
+        renderCatalog();
+        renderManage();
+        toast("Removed from Toolbox");
+        return;
+      }
+      showTool(t.id);
+    };
+    root.appendChild(btn);
+  }
+}
+
+/* ---------- Catalog ---------- */
+function renderCatalog() {
+  const grid = $("catalogGrid");
+  const filters = $("catalogFilters");
+  if (!grid) return;
+
+  const q = $("catalogSearch")?.value || "";
+  let tools = searchTools(q);
+  if (catalogFilter !== "All") {
+    tools = tools.filter((t) => t.category === catalogFilter);
+  }
+
+  if (filters && !filters.dataset.ready) {
+    filters.dataset.ready = "1";
+    const cats = ["All", ...categories()];
+    filters.innerHTML = "";
+    for (const c of cats) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip-btn" + (c === catalogFilter ? " active" : "");
+      b.textContent = c;
+      b.onclick = () => {
+        catalogFilter = c;
+        filters.querySelectorAll("button").forEach((x) =>
+          x.classList.toggle("active", x.textContent === c)
+        );
+        renderCatalog();
+      };
+      filters.appendChild(b);
+    }
+  }
+
+  grid.innerHTML = "";
+  for (const t of tools) {
+    const pinned = isPinned(t.id);
+    const card = document.createElement("article");
+    card.className = "tool-card" + (pinned ? " pinned" : "");
+    card.innerHTML = `
+      <div class="top">
+        <div class="icon">${t.icon}</div>
+        <div>
+          <div class="cat">${escapeHtml(t.category)}</div>
+          <h3>${escapeHtml(t.name)}</h3>
+        </div>
+      </div>
+      <p>${escapeHtml(t.description)}</p>
+      <div class="actions">
+        <button class="btn primary" data-open="${t.id}" type="button">Open</button>
+        <button class="btn" data-pin="${t.id}" type="button">${
+          pinned ? "In Toolbox ✓" : "+ Toolbox"
+        }</button>
+      </div>`;
+    card.querySelector("[data-open]").onclick = () => {
+      // Pops into toolbox AND opens — user request
+      addToToolbox(t.id);
+      showTool(t.id);
+      toast(`${t.name} added to Toolbox`);
+    };
+    card.querySelector("[data-pin]").onclick = () => {
+      const now = togglePin(t.id);
+      renderToolboxBar();
+      renderCatalog();
+      toast(now ? `Pinned ${t.name}` : `Unpinned ${t.name}`);
+    };
+    grid.appendChild(card);
+  }
+}
+
+function renderManage() {
+  const list = $("manageList");
+  if (!list) return;
+  list.innerHTML = "";
+  const pins = pinnedTools();
+  if (!pins.length) {
+    list.innerHTML = '<p class="help">Toolbox is empty. Add tools from the catalog.</p>';
+    return;
+  }
+  for (const t of pins) {
+    const row = document.createElement("div");
+    row.className = "manage-row";
+    row.innerHTML = `
+      <span style="font-size:18px">${t.icon}</span>
+      <div style="flex:1"><strong>${escapeHtml(t.name)}</strong>
+        <div class="help">${escapeHtml(t.category)}</div></div>
+      <button class="btn primary" data-open type="button">Open</button>
+      <button class="btn danger" data-rm type="button">Remove</button>`;
+    row.querySelector("[data-open]").onclick = () => showTool(t.id);
+    row.querySelector("[data-rm]").onclick = () => {
+      removeFromToolbox(t.id);
+      renderToolboxBar();
+      renderManage();
+      renderCatalog();
+    };
+    list.appendChild(row);
+  }
+}
+
+/* ---------- View routing ---------- */
+function showCatalog() {
+  activeToolId = null;
+  $("view-catalog").classList.remove("hidden");
+  $("view-manage").classList.add("hidden");
+  $("view-workspace").classList.add("hidden");
+  renderToolboxBar();
+  renderCatalog();
+  const u = new URL(window.location.href);
+  u.searchParams.delete("tool");
+  history.replaceState({}, "", u.pathname + u.search);
+}
+
+function showManage() {
+  activeToolId = null;
+  $("view-catalog").classList.add("hidden");
+  $("view-manage").classList.remove("hidden");
+  $("view-workspace").classList.add("hidden");
+  renderManage();
+  renderToolboxBar();
+}
+
+function showTool(id) {
+  const tool = getTool(id);
+  if (!tool) {
+    showCatalog();
+    return;
+  }
+  // Always ensure toolbox has it (pops into bucket)
+  addToToolbox(id);
+  activeToolId = id;
+
+  $("view-catalog").classList.add("hidden");
+  $("view-manage").classList.add("hidden");
+  $("view-workspace").classList.remove("hidden");
+
+  $("wsTitle").innerHTML = `<span>${tool.icon}</span> ${escapeHtml(tool.name)}
+    <span class="help" style="font-weight:400">· ${escapeHtml(tool.category)}</span>`;
+  $("btnPinCurrent").textContent = isPinned(id) ? "In Toolbox ✓" : "+ Toolbox";
+
+  // Map tool id → panel id (json tool uses panel-json, oauth separate from tools tab)
+  const panelMap = {
+    rest: "rest",
+    graphql: "graphql",
+    grpc: "grpc",
+    ws: "ws",
+    sse: "sse",
+    mock: "mock",
+    json: "json",
+    jwt: "jwt",
+    oauth: "oauth",
+    har: "har",
+    history: "history",
+    collections: "collections",
+  };
+  const panel = panelMap[id] || id;
+  document.querySelectorAll(".tool-panel").forEach((p) => p.classList.add("hidden"));
+  const el = $("panel-" + panel);
+  if (el) el.classList.remove("hidden");
+
+  // REST chrome only for REST
+  const restish = id === "rest";
+  $("restToolbar").style.display = restish ? "flex" : "none";
+  $("metaBar").style.display = restish ? "flex" : "none";
+  $("wsSidebar").style.display =
+    id === "rest" || id === "collections" ? "block" : "none";
+  $("view-workspace").querySelector(".ws-body").classList.toggle(
+    "no-sidebar",
+    !(id === "rest" || id === "collections")
+  );
+
+  if (id === "collections") {
+    renderCollectionsFull();
+  }
+
+  const u = new URL(window.location.href);
+  u.searchParams.set("tool", id);
+  history.replaceState({ tool: id }, "", u.toString());
+  renderToolboxBar();
+}
+
+/* ---------- Collections / env (existing) ---------- */
 function activeEnv() {
   return state.environments.find((e) => e.id === state.activeEnvId) || null;
 }
@@ -20,6 +261,7 @@ function activeEnv() {
 function renderEnvs() {
   const sel = $("activeEnv");
   const list = $("envList");
+  if (!sel || !list) return;
   sel.innerHTML = "";
   list.innerHTML = "";
   for (const e of state.environments) {
@@ -42,6 +284,7 @@ function renderEnvs() {
 
 function renderCollections() {
   const root = $("collectionsTree");
+  if (!root) return;
   root.innerHTML = "";
   for (const col of state.collections) {
     const h = document.createElement("div");
@@ -53,22 +296,34 @@ function renderCollections() {
       item.className = "tree-item";
       const m = (req.method || "GET").toLowerCase();
       const cls = m === "delete" ? "del" : m;
-      item.innerHTML = `<span class="badge ${cls}">${escapeHtml(req.method)}</span> ${escapeHtml(req.name)}`;
+      item.innerHTML = `<span class="badge ${cls}">${escapeHtml(
+        req.method
+      )}</span> ${escapeHtml(req.name)}`;
       item.onclick = () => loadRequest(req);
       root.appendChild(item);
     }
   }
 }
 
-function escapeHtml(s) {
-  return String(s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+function renderCollectionsFull() {
+  const root = $("collectionsTreeFull");
+  const dump = $("envDump");
+  if (root) {
+    root.innerHTML = "";
+    for (const col of state.collections) {
+      const d = document.createElement("div");
+      d.innerHTML = `<strong>${escapeHtml(col.name)}</strong> — ${
+        col.requests.length
+      } request(s)`;
+      root.appendChild(d);
+    }
+  }
+  if (dump) dump.textContent = JSON.stringify(state.environments, null, 2);
 }
 
 function loadRequest(req) {
   currentRequest = req;
+  showTool("rest");
   $("method").value = req.method || "GET";
   $("url").value = req.url || "";
   fillKv($("headersTable"), req.headers || []);
@@ -77,10 +332,10 @@ function loadRequest(req) {
   $("bodyEditor").value = req.body || "";
   $("authType").value = (req.auth && req.auth.type) || "none";
   renderAuthFields();
-  switchView("rest");
 }
 
 function fillKv(table, rows) {
+  if (!table) return;
   const tb = table.querySelector("tbody");
   tb.innerHTML = "";
   for (const r of rows) addKvRow(table, r.key, r.value, r.enabled !== false);
@@ -105,12 +360,6 @@ function addKvRow(table, key = "", value = "", enabled = true) {
   const tb = table.querySelector("tbody");
   const tr = document.createElement("tr");
   tr.innerHTML = `
-    <td><input type="checkbox" ${enabled ? "checked" : ""}></td>
-    <td><input placeholder="Key" value="${escapeHtml(key)}"></td>
-    <td><input placeholder="Value" value="${escapeHtml(value)}"></td>
-    <td><button class="btn danger" type="button">×</button></td>`;
-  // fix structure - checkbox in own cell messes columns - redo
-  tr.innerHTML = `
     <td style="width:28px"><input type="checkbox" ${enabled ? "checked" : ""} title="enabled"></td>
     <td><input placeholder="Key" value="${escapeHtml(key)}"></td>
     <td><input placeholder="Value" value="${escapeHtml(value)}"></td>
@@ -122,7 +371,7 @@ function addKvRow(table, key = "", value = "", enabled = true) {
 function renderAuthFields() {
   const type = $("authType").value;
   const box = $("authFields");
-  if (type === "bearer") {
+  if (type === "bearer" || type === "oauth2") {
     box.innerHTML = `<input id="authToken" placeholder="token / {{token}}" style="width:100%">`;
     if (currentRequest?.auth?.token) $("authToken").value = currentRequest.auth.token;
   } else if (type === "basic") {
@@ -131,12 +380,7 @@ function renderAuthFields() {
   } else if (type === "apikey") {
     box.innerHTML = `<input id="authKey" placeholder="Header name e.g. X-API-Key" style="width:100%;margin-bottom:6px">
       <input id="authKeyVal" placeholder="value" style="width:100%">`;
-  } else if (type === "oauth2") {
-    box.innerHTML = `<p class="help">Use the OAuth panel under Tools to obtain a token, then paste as Bearer.</p>
-      <input id="authToken" placeholder="access_token" style="width:100%">`;
-  } else {
-    box.innerHTML = "";
-  }
+  } else box.innerHTML = "";
 }
 
 function gatherAuth() {
@@ -159,19 +403,6 @@ function gatherAuth() {
     };
   }
   return { type: "none" };
-}
-
-function switchView(name) {
-  document.querySelectorAll(".view").forEach((v) => v.classList.add("hidden"));
-  const el = document.getElementById("view-" + name);
-  if (el) el.classList.remove("hidden");
-  document.querySelectorAll("#mainNav button").forEach((b) => {
-    b.classList.toggle("active", b.dataset.view === name);
-  });
-  // hide REST url bar for some views
-  $("restUrlRow").style.display =
-    name === "rest" || name === "history" ? "flex" : name === "graphql" ? "none" : "none";
-  if (name === "rest") $("restUrlRow").style.display = "flex";
 }
 
 function setupTabs() {
@@ -245,26 +476,34 @@ async function doSend(opts = {}) {
 }
 
 function renderHistory() {
-  const tb = $("historyTable").querySelector("tbody");
+  const table = $("historyTable");
+  if (!table) return;
+  const tb = table.querySelector("tbody");
   tb.innerHTML = "";
   for (const h of state.history.slice(0, 100)) {
     const tr = document.createElement("tr");
     tr.innerHTML = `<td>${new Date(h.ts).toLocaleString()}</td>
-      <td><span class="badge ${(h.method || "").toLowerCase()}">${escapeHtml(h.method)}</span></td>
-      <td style="max-width:360px;overflow:hidden;text-overflow:ellipsis">${escapeHtml(h.url)}</td>
+      <td><span class="badge ${(h.method || "").toLowerCase()}">${escapeHtml(
+        h.method
+      )}</span></td>
+      <td style="max-width:360px;overflow:hidden;text-overflow:ellipsis">${escapeHtml(
+        h.url
+      )}</td>
       <td>${h.status ?? ""}</td><td>${h.ms ?? ""}</td>
       <td><button class="btn" type="button">Load</button></td>`;
     tr.querySelector("button").onclick = () => {
       $("method").value = h.method;
       $("url").value = h.url;
-      switchView("rest");
+      showTool("rest");
     };
     tb.appendChild(tr);
   }
 }
 
 function renderMocks() {
-  const tb = $("mockTable").querySelector("tbody");
+  const table = $("mockTable");
+  if (!table) return;
+  const tb = table.querySelector("tbody");
   tb.innerHTML = "";
   for (const m of state.mocks) {
     const tr = document.createElement("tr");
@@ -298,7 +537,6 @@ function readMocksFromTable() {
   return rows;
 }
 
-// ---- Wire UI ----
 function init() {
   setupTabs();
   renderEnvs();
@@ -310,12 +548,35 @@ function init() {
   ]);
   fillKv($("paramsTable"), []);
   renderAuthFields();
+  renderToolboxBar();
+  renderCatalog();
 
-  $("mainNav").onclick = (e) => {
-    const b = e.target.closest("button[data-view]");
-    if (b) switchView(b.dataset.view);
+  // Navigation
+  $("btnHome").onclick = showCatalog;
+  $("btnBrowseAll").onclick = showCatalog;
+  $("btnManageToolbox").onclick = showManage;
+  $("btnBackCatalog").onclick = showCatalog;
+  $("btnBackFromTool").onclick = showCatalog;
+  $("btnCloseTool").onclick = showCatalog;
+  $("btnPinCurrent").onclick = () => {
+    if (!activeToolId) return;
+    togglePin(activeToolId);
+    $("btnPinCurrent").textContent = isPinned(activeToolId)
+      ? "In Toolbox ✓"
+      : "+ Toolbox";
+    renderToolboxBar();
+    toast(isPinned(activeToolId) ? "Pinned" : "Unpinned");
   };
+  $("catalogSearch").oninput = () => renderCatalog();
 
+  window.addEventListener("toolbox-changed", () => {
+    renderToolboxBar();
+    renderCatalog();
+  });
+  window.addEventListener("open-tool", (e) => showTool(e.detail.id));
+  window.addEventListener("popstate", () => routeFromUrl());
+
+  // REST / shared
   $("btnAddParam").onclick = () => addKvRow($("paramsTable"));
   $("btnAddHeader").onclick = () => addKvRow($("headersTable"));
   $("authType").onchange = renderAuthFields;
@@ -324,7 +585,6 @@ function init() {
     persist(state);
     renderEnvs();
   };
-
   $("btnSend").onclick = () => doSend();
   $("btnReplay").onclick = () => {
     if (lastResult) {
@@ -350,7 +610,6 @@ function init() {
     renderCollections();
     currentRequest = req;
   };
-
   $("btnNewCollection").onclick = () => {
     const name = prompt("Collection name", "New collection");
     if (!name) return;
@@ -414,7 +673,6 @@ function init() {
     $("btnGqlSend").click();
   };
 
-  // gRPC-Web
   $("btnGrpcSend").onclick = async () => {
     const url = applyEnv($("grpcUrl").value, activeEnv());
     try {
@@ -433,7 +691,6 @@ function init() {
     }
   };
 
-  // WebSocket
   $("btnWsConnect").onclick = () => {
     const url = applyEnv($("wsUrl").value, activeEnv());
     if (ws) ws.close();
@@ -465,7 +722,6 @@ function init() {
     if (ws) ws.close();
   };
 
-  // SSE
   $("btnSseStart").onclick = () => {
     if (sse) sse.close();
     const url = applyEnv($("sseUrl").value, activeEnv());
@@ -487,7 +743,6 @@ function init() {
     if (sse) sse.close();
   };
 
-  // Mocks
   $("btnAddMock").onclick = () => {
     state.mocks.push({
       id: "mock_" + Math.random().toString(36).slice(2),
@@ -502,10 +757,9 @@ function init() {
   $("btnSaveMocks").onclick = () => {
     state.mocks = readMocksFromTable();
     persist(state);
-    alert("Mocks saved. Use URL mock://localhost/path or matching path with mock interceptor.");
+    toast("Mocks saved");
   };
 
-  // Tools
   $("btnJsonPretty").onclick = () => {
     try {
       $("jsonOut").textContent = prettyJson($("jsonIn").value);
@@ -564,7 +818,6 @@ function init() {
     }
   };
 
-  // HAR
   $("btnHarExport").onclick = () => {
     const har = historyToHar(state.history);
     $("harOut").textContent = JSON.stringify(har, null, 2);
@@ -586,31 +839,38 @@ function init() {
     try {
       const har = JSON.parse(text);
       const reqs = harToRequests(har);
-      if (!state.collections.length) state.collections.push(newCollection("HAR import"));
       const col = newCollection("HAR " + f.name);
       col.requests = reqs;
       state.collections.push(col);
       persist(state);
       renderCollections();
-      $("harOut").textContent = `Imported ${reqs.length} request(s) into collection “${col.name}”.`;
+      $("harOut").textContent = `Imported ${reqs.length} request(s) into “${col.name}”.`;
     } catch (e) {
       $("harOut").textContent = "Import failed: " + e.message;
     }
   };
-
   $("btnClearHistory").onclick = () => {
     state.history = [];
     persist(state);
     renderHistory();
   };
 
-  // Keyboard
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-      e.preventDefault();
-      if (!$("view-rest").classList.contains("hidden")) doSend();
+      if (activeToolId === "rest") {
+        e.preventDefault();
+        doSend();
+      }
     }
   });
+
+  routeFromUrl();
+}
+
+function routeFromUrl() {
+  const id = new URL(window.location.href).searchParams.get("tool");
+  if (id && getTool(id)) showTool(id);
+  else showCatalog();
 }
 
 init();

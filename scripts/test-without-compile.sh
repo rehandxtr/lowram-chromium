@@ -60,6 +60,10 @@ REQUIRED=(
   api_suite/webui/index.html
   api_suite/webui/app.js
   api_suite/webui/modules/rest.js
+  api_suite/webui/modules/toolbox.js
+  api_suite/webui/modules/tools_registry.js
+  api_suite/toolbox_extension/manifest.json
+  api_suite/toolbox_extension/popup.js
   docs/DESIGN_DECISIONS.md
   scripts/inject-local-host.sh
   scripts/inject-api-suite.sh
@@ -220,8 +224,9 @@ if [[ -n "${SRC:-}" && -d "$SRC/chrome/browser" ]]; then
     "chrome/browser/resources/settings/memory_tools_page/memory_tools_page.ts:Memory Tools page"
     "chrome/browser/resources/settings/workspaces_page/workspaces_page.ts:Workspaces page"
     "chrome/browser/ui/webui/settings/lowram_workspaces_handler.cc:Workspaces handler"
-    "chrome/browser/resources/lowram_api_suite/index.html:API Suite SPA"
-    "chrome/browser/ui/webui/lowram_api_suite/lowram_api_suite_ui.cc:API Suite WebUI controller"
+    "chrome/browser/resources/lowram_api_suite/index.html:API DevTools catalog SPA"
+    "chrome/browser/ui/webui/lowram_api_suite/lowram_api_suite_ui.cc:API DevTools WebUI controller"
+    "chrome/browser/resources/lowram_toolbox/manifest.json:Toolbox toolbar component"
   )
   for c in "${checks[@]}"; do
     path="${c%%:*}"

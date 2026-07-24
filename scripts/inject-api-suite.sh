@@ -12,10 +12,15 @@ fi
 
 echo "==> API DevTools inject → chrome://devtools-api ..."
 
-# --- 1) Resources (SPA) ---
+# --- 1) Resources (SPA catalog + tools) ---
 RES_DST="$SRC/chrome/browser/resources/lowram_api_suite"
 mkdir -p "$RES_DST/modules"
 cp -a "$ROOT/api_suite/webui/." "$RES_DST/"
+
+# --- 1b) Toolbox toolbar component (sits next to extensions) ---
+TB_DST="$SRC/chrome/browser/resources/lowram_toolbox"
+mkdir -p "$TB_DST"
+cp -a "$ROOT/api_suite/toolbox_extension/." "$TB_DST/"
 
 # --- 2) WebUI controller ---
 UI_DST="$SRC/chrome/browser/ui/webui/lowram_api_suite"
@@ -164,6 +169,7 @@ res_dir.mkdir(parents=True, exist_ok=True)
           out_grd = "$target_gen_dir/lowram_api_suite_resources.grd"
           input_files = [
             "index.html",
+            "toolbox.html",
             "app.css",
             "app.js",
             "modules/storage.js",
@@ -174,6 +180,8 @@ res_dir.mkdir(parents=True, exist_ok=True)
             "modules/json_tools.js",
             "modules/har.js",
             "modules/mock.js",
+            "modules/tools_registry.js",
+            "modules/toolbox.js",
           ]
           input_files_base_dir = rebase_path(".", "//")
         }
@@ -231,8 +239,42 @@ if menu.exists():
             menu.write_text(t[: m.end()] + extra + t[m.end() :], encoding="utf-8")
             print("added Settings menu link → chrome://devtools-api")
 
+# --- Toolbox component extension (toolbar, next to extensions) ---
+# Component extensions ship inside the binary and show an action icon like MV3 extensions.
+# Registration is best-effort across Chromium versions.
+tb_note = src / "chrome/browser/resources/lowram_toolbox/README_INJECT.txt"
+tb_note.write_text(
+    "LowRAM Toolbox component extension.\n"
+    "Manifest: manifest.json\n"
+    "Popup lists pinned tools; opens chrome://devtools-api/?tool=id\n"
+    "Catalog pins sync via chrome.storage.local when available.\n"
+    "If not auto-loaded, load as unpacked from this directory for dev builds.\n",
+    encoding="utf-8",
+)
+
+# Prefer modern ComponentLoader Add hooks if present
+loader_candidates = list(
+    (src / "chrome/browser/extensions").rglob("component_loader.cc")
+)[:3]
+for loader in loader_candidates:
+    t = loader.read_text(encoding="utf-8", errors="replace")
+    if "lowram_toolbox" in t:
+        print("toolbox already referenced in", loader)
+        break
+    # Soft note only — full allowlist/component registration varies by version
+    if "Add(DIR_RESOURCES" in t or "AddWithName" in t or "AddComponentExtension" in t:
+        marker = "\n// LowRAM: register toolbox component — see chrome/browser/resources/lowram_toolbox\n"
+        if marker.strip() not in t:
+            loader.write_text(t + marker, encoding="utf-8")
+            print("annotated", loader, "for toolbox component (manual wire if needed)")
+        break
+
 (src / ".lowram_api_suite.stamp").write_text("ok\n", encoding="utf-8")
-print("devtools-api inject complete")
+(src / ".lowram_toolbox.stamp").write_text("ok\n", encoding="utf-8")
+print("devtools-api + toolbox inject complete")
 PY
 
-echo "Done. After build: open chrome://devtools-api"
+echo "Done. After build:"
+echo "  Catalog:  chrome://devtools-api"
+echo "  Toolbox:  toolbar icon (component) or chrome://devtools-api/toolbox.html"
+

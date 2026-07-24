@@ -341,84 +341,93 @@ Prefs: lowram.local_host.{enabled,port,root_path,bind_localhost_only}
 
 ---
 
-## 10. API DevTools (`chrome://devtools-api`)
+## 10. API DevTools catalog + Toolbox (`chrome://devtools-api`)
 
 ### Decision
-Ship a **Postman-like API client as a first-party WebUI** at **`chrome://devtools-api`** (DevTools family URL, not a LowRAM-branded host and not a Settings subpage). Not an extension and not a separate Electron app.
+**`chrome://devtools-api` is the catalog of all built-in developer tools** (not a single-purpose page). Users **pin tools into a Toolbox** that sits **next to extensions** in the toolbar. Opening any tool from the catalog **adds it to the Toolbox and opens it immediately** (“pops into” the bucket).
 
 ### Why
-- Developers expect tooling next to **DevTools** (`chrome://inspect`, net internals, etc.), not a custom product chrome page.
-- Leaving for Postman/Insomnia breaks flow and duplicates TLS/cookie context.
-- Pure client-side SPA (fetch, WebSocket, EventSource, localStorage) is **fully testable without compiling Chromium**.
-- Thin C++ surface: only `WebUIController` + resource pack + CSP overrides for `connect-src *` (CORS still applies).
-- Zero idle cost: nothing runs until the user opens the page.
+- Developers live on arbitrary sites; they need a **one-click toolbar bucket**, not only a bookmark to a chrome:// page.
+- A catalog scales: REST, JWT, WS, mocks, future tools — one place to discover and pin.
+- Leaving for Postman/Insomnia breaks flow; Toolbox keeps tools one click away while you work.
+- SPA + optional **component extension** (toolbar action) matches Chromium’s own pattern for built-in actions (not Web Store).
 
-### URL choice
-| URL | Status |
-|-----|--------|
-| `chrome://devtools-api` | **Canonical** (this change) |
-| `chrome://lowram-api` | Removed — too product-branded |
-| Inside F12 DevTools panel | Residual v2 (devtools-frontend module) |
+### Mental model
+```
+┌─────────────────────────────────────────────────────────────┐
+│  Toolbar:  [←] [→]  URL bar     [Toolbox ⚙] [Ext] [Profile] │
+│                                  └─ popup: pinned tools      │
+└─────────────────────────────────────────────────────────────┘
+         │ Open / pin                         │ Browse all
+         ▼                                    ▼
+  Tool workspace                    chrome://devtools-api
+  (?tool=rest)                      = full catalog of tools
+```
 
-### Scope (v1)
+| Surface | Role |
+|---------|------|
+| **Catalog** `chrome://devtools-api` | All tools; search; Add to Toolbox; Open (auto-pins) |
+| **Toolbox bar** (in catalog/workspace) | Always-visible pins; click to switch tools |
+| **Toolbox popup** (toolbar icon) | Same pins next to extensions; open tool tab |
+| **Tool workspace** `?tool=<id>` | Full UI for one tool (REST, JWT, …) |
 
-| Capability | Implementation |
-|------------|----------------|
-| REST | `fetch` + method/URL/params/headers/body + replay |
-| GraphQL | POST query + variables; optional introspection query |
-| gRPC | **gRPC-Web** only (browser cannot speak raw HTTP/2 gRPC) |
-| WebSocket | `WebSocket` client + message log |
-| SSE | `EventSource` monitor |
-| Collections / envs | localStorage; `{{var}}` substitution |
-| Mock server | In-page route table; `mock://` or path match intercepts REST |
-| JSON tools | Pretty / minify / validate |
-| JWT | Decode header+payload (no signature verify in-browser) |
-| OAuth 2.0 | Authorize URL builder + code exchange helper (CORS-limited) |
-| History | Last 200 requests; load / replay |
-| HAR | Import DevTools HAR → collection; export history as HAR 1.2 |
+### Scope (v1 tools in catalog)
+
+| Tool id | Capability |
+|---------|------------|
+| `rest` | HTTP client, auth, replay |
+| `graphql` | Query / vars / introspect |
+| `grpc` | gRPC-Web |
+| `ws` / `sse` | WebSocket / EventSource |
+| `mock` | In-page mock routes |
+| `json` / `jwt` / `oauth` | Format, decode, OAuth helper |
+| `har` / `history` | HAR + history |
+| `collections` | Collections & environments |
 
 ### Architecture
 ```
 chrome://devtools-api
-  → LowramApiSuiteUI (browser process WebUIController)
-    → WebUIDataSource (SPA: index.html, app.js, modules/*)
-      → renderer: fetch / WS / SSE to targets (CORS rules apply)
-      → localStorage: collections, environments, history, mocks
+  → LowramApiSuiteUI
+    → SPA catalog + workspace (localStorage pins + collections)
+api_suite/toolbox_extension (component)
+  → Toolbar action "Toolbox" next to extensions
+  → popup lists pins → opens chrome://devtools-api/?tool=id
+  → chrome.storage.local.toolbox_pins (synced when available)
 ```
 
 ### Design choices
 
 | Choice | Alternative | Reason |
 |--------|-------------|--------|
-| SPA WebUI | Polymer settings subpage | Full-screen IDE-like UX; multi-protocol panels |
-| Client-side networking | Browser-process proxy for all requests | Simpler security review; cookies/CORS match real web apps |
-| gRPC-Web not raw gRPC | Embed native gRPC stack | Raw gRPC needs HTTP/2 trailers Chromium renderer cannot open freely |
-| localStorage persistence | LevelDB / prefs JSON | Enough for v1; portable offline tests |
-| Mock in renderer | Real localhost mock server | Zero ports; pairs with Local Host when needed |
-| JWT display-only | Full crypto verify | Verify needs JWKS fetch + crypto surface; out of v1 |
+| Catalog + pin model | Single mega-page only | Matches “toolbox bucket” UX; scales to more tools |
+| Open ⇒ auto-pin | Open without pin | User asked: pick tool → it pops into Toolbox |
+| Component extension for toolbar | Pure BrowserView C++ button | Lands **next to extensions** with MV3 action popup; less version-fragile |
+| Pins in localStorage + chrome.storage | Prefs only | Offline-testable; works before full prefs wire |
+| gRPC-Web not raw gRPC | Native gRPC stack | Browser renderer limits |
 
 ### Performance
-- Idle (page closed): **0**.
-- Open: one settings-like renderer; storage O(history ≤ 200).
-- No background polling.
+- Idle: **0** (no polling).
+- Catalog open: one renderer.
+- Toolbar popup: tiny MV3 page; no background network.
 
 ### Security notes
-- CSP allows broad `connect-src` so users can hit local and remote APIs; this is intentional for a dev tool.
-- Secrets in environments live in **profile localStorage** (not synced to Google — we disable sync).
-- OAuth confidential clients still need a backend; the helper is for public clients / manual paste.
+- Catalog CSP allows broad `connect-src` for API testing.
+- Tokens in localStorage / extension storage — profile is sensitive.
+- Component extension is **built-in**, not Web Store; no remote code.
 
 ### Files
-- `api_suite/webui/*` — SPA
-- `chromium_handlers/lowram_api_suite_ui.{h,cc}` — WebUI controller
-- `scripts/inject-api-suite.sh` — copy + register `chrome://devtools-api`
+- `api_suite/webui/*` — catalog + workspace SPA
+- `api_suite/webui/modules/tools_registry.js`, `toolbox.js`
+- `api_suite/toolbox_extension/*` — toolbar Toolbox
+- `chromium_handlers/lowram_api_suite_ui.{h,cc}`
+- `scripts/inject-api-suite.sh`
 - `tests/test_api_suite.py`
 
 ### Residuals (v2+)
-- Sync collections across devices (optional, privacy-preserving)
-- Native gRPC via browser-process side channel
-- Cookie jar inspector tied to DevTools
-- OpenAPI import
-- Collection runner / assertions scripting
+- Full ComponentLoader allowlist auto-register on every Chromium tag
+- Drag-reorder pins; folders in Toolbox
+- F12 DevTools panel embedding
+- OpenAPI import, collection runner, native gRPC
 
 ---
 

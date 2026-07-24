@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root { --bg:#0f1117; --bg2:#161b22; --bg3:#1c2333; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --orange:#f29d38; }
+    * { box-sizing: border-box; }
+    body { margin: 0; width: 320px; font: 13px system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--bg2); }
+    header strong { flex: 1; }
+    .logo { color: var(--orange); }
+    .help { color: var(--muted); font-size: 11px; padding: 8px 12px 0; line-height: 1.4; }
+    #list { padding: 8px; max-height: 360px; overflow: auto; }
+    .row { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+    .row:hover { background: var(--bg3); border-color: var(--border); }
+    .row .ic { width: 28px; text-align: center; }
+    .row .meta { flex: 1; min-width: 0; }
+    .row .meta b { display: block; }
+    .row .meta span { color: var(--muted); font-size: 11px; }
+    footer { padding: 8px; border-top: 1px solid var(--border); display: flex; gap: 6px; }
+    button { flex: 1; background: var(--bg3); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px; cursor: pointer; font: inherit; }
+    button.primary { background: var(--accent); color: #0b1220; border-color: var(--accent); font-weight: 600; }
+    .empty { color: var(--muted); text-align: center; padding: 20px 12px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header><span class="logo">⚙</span><strong>Toolbox</strong></header>
+  <p class="help">Pinned tools from chrome://devtools-api. Open one, or browse the catalog to add more — new tools pop in here.</p>
+  <div id="list"></div>
+  <footer>
+    <button class="primary" id="btnAll">Browse all tools</button>
+  </footer>
+  <script src="popup.js"></script>
+</body>
+</html>

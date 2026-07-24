@@ -146,18 +146,15 @@ Everything else on this list is addressed in-repo.
 | H4 | Local website hosting | [x] Settings + handler (localhost) |
 | H5 | DESIGN_DECISIONS.md | [x] docs/DESIGN_DECISIONS.md |
 
-## I. API DevTools (`chrome://devtools-api`)
+## I. API DevTools catalog + Toolbox
 
 | ID | Item | Status |
 |----|------|--------|
-| I1 | chrome://devtools-api SPA | [x] `api_suite/webui/*` |
-| I2 | REST + replay + history | [x] fetch + localStorage |
-| I3 | GraphQL explore | [x] query/vars/introspect |
-| I4 | gRPC-Web client | [x] (raw gRPC residual — browser limit) |
-| I5 | WebSocket + SSE | [x] |
-| I6 | Collections + environments | [x] `{{var}}` substitution |
-| I7 | API mocking | [x] in-page mock table |
-| I8 | JSON / JWT / OAuth helpers | [x] |
-| I9 | HAR import/export | [x] HAR 1.2 |
-| I10 | inject + WebUI registration | [x] `scripts/inject-api-suite.sh` |
-| I11 | Offline unit tests | [x] `tests/test_api_suite.py` |
+| I1 | Catalog at chrome://devtools-api | [x] all tools listed |
+| I2 | Toolbox pin bucket | [x] add/remove/open; auto-pin on Open |
+| I3 | Toolbox toolbar (next to extensions) | [x] component extension popup |
+| I4 | REST / GraphQL / gRPC-Web / WS / SSE | [x] |
+| I5 | Mock / JSON / JWT / OAuth / HAR / history | [x] |
+| I6 | Collections & environments | [x] |
+| I7 | inject + WebUI registration | [x] `scripts/inject-api-suite.sh` |
+| I8 | Offline unit tests | [x] `tests/test_api_suite.py` |

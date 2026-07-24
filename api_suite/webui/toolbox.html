@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toolbox</title>
+  <link rel="stylesheet" href="app.css">
+  <style>
+    body { min-width: 320px; max-width: 380px; margin: 0; background: var(--bg); }
+    #app { display: block; height: auto; min-height: 100vh; }
+    .popup { padding: 10px; }
+    .popup h1 { font-size: 14px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+    .pin-row {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+      border-radius: 8px; cursor: pointer; border: 1px solid transparent;
+    }
+    .pin-row:hover { background: var(--bg3); border-color: var(--border); }
+    .pin-row .icon { width: 28px; text-align: center; font-size: 16px; }
+    .pin-row .meta { flex: 1; min-width: 0; }
+    .pin-row .meta strong { display: block; font-size: 13px; }
+    .pin-row .meta span { color: var(--muted); font-size: 11px; }
+    .footer { margin-top: 10px; display: flex; gap: 8px; }
+    .empty { color: var(--muted); padding: 16px; text-align: center; font-size: 12px; }
+  </style>
+</head>
+<body>
+<div id="app" class="popup">
+  <h1><span class="dt-logo">⚙</span> Toolbox</h1>
+  <p class="help" style="margin-top:0">Pinned tools — click to open. Add more from the catalog.</p>
+  <div id="list"></div>
+  <div class="footer">
+    <button class="btn primary" id="btnAll" type="button" style="flex:1">Browse all tools</button>
+  </div>
+</div>
+<script type="module">
+  import { pinnedTools, openTool, toolUrl } from "./modules/toolbox.js";
+
+  function render() {
+    const list = document.getElementById("list");
+    const pins = pinnedTools();
+    if (!pins.length) {
+      list.innerHTML = '<div class="empty">Toolbox is empty.<br>Open the catalog and pin tools.</div>';
+      return;
+    }
+    list.innerHTML = "";
+    for (const t of pins) {
+      const row = document.createElement("div");
+      row.className = "pin-row";
+      row.innerHTML = `<div class="icon">${t.icon}</div>
+        <div class="meta"><strong>${t.name}</strong><span>${t.category}</span></div>`;
+      row.onclick = () => {
+        // Open tool in a full tab (popup is too small for REST)
+        window.open(toolUrl(t.id), "_blank");
+      };
+      list.appendChild(row);
+    }
+  }
+
+  document.getElementById("btnAll").onclick = () => {
+    const base = location.href.replace(/toolbox\.html.*$/, "index.html");
+    window.open(base, "_blank");
+  };
+
+  window.addEventListener("toolbox-changed", render);
+  render();
+</script>
+</body>
+</html>
