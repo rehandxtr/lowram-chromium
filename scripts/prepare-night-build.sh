@@ -111,19 +111,19 @@ cat <<'MSG'
 
 Start when ready (Docker, ~8h on this machine):
 
-  source /mnt/d/lowram-chromium-work/lowram-chromium/env.sh
+  source ./env.sh
   export NINJA_JOBS=2
   nohup ./scripts/ungoogled-build-docker.sh \
-    > ~/chromium-lowram-build/compile-nohup.log 2>&1 &
+    > ${LOWRAM_BUILD}/compile-nohup.log 2>&1 &
 
   # monitor:
-  tail -f ~/chromium-lowram-build/compile-nohup.log
+  tail -f ${LOWRAM_BUILD}/compile-nohup.log
 
 Binary (when done):
-  ~/chromium-lowram-build/src/out/Default/chrome
+  ${LOWRAM_SRC}/out/Default/chrome
 
 Launch with privacy + low-RAM flags:
-  ./scripts/launch-lowram.sh ~/chromium-lowram-build/src/out/Default/chrome
+  ./scripts/launch-lowram.sh ${LOWRAM_SRC}/out/Default/chrome
 
 Features included:
   - ungoogled-chromium privacy (patches + domain sub + prune)

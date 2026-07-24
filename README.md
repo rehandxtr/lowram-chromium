@@ -1,144 +1,116 @@
 # LowRAM Chromium (ungoogled)
 
-**Privacy-focused Chromium: ungoogled-chromium patches + low-RAM optimizations.**
+**Privacy-focused Chromium optimized for low-end systems and low RAM.**
 
 | | |
 |---|---|
 | **GitHub** | https://github.com/rehandxtr/lowram-chromium |
-| **Chromium fork** | https://github.com/rehandxtr/chromium |
-| **Upstream privacy** | [ungoogled-chromium](https://github.com/ungoogled-software/ungoogled-chromium) **150.0.7871.181** |
-| **Packaging on** | `D:\lowram-chromium-work\` → `/mnt/d/lowram-chromium-work/` |
-| **Build tree on** | `~/chromium-lowram-build` (WSL ext4 — **not** D:) |
+| **Upstream privacy** | [ungoogled-chromium](https://github.com/ungoogled-software/ungoogled-chromium) |
+| **License** | Packaging Apache-2.0 · Chromium/ungoogled BSD-style |
 
-## Why build isn’t on D:
+> Chromium is huge. Full compile needs ~50–100+ GB disk, many hours of CPU, and ideally 16+ GB RAM (or plenty of swap). This repo is the **patch set, GN args, runtime flags, settings, and build recipes**.
 
-| Drive | Free | Role |
-|-------|------|------|
-| **D:** | ~96 GB | Project, ungoogled repos, docs |
-| **WSL Linux** | ~936 GB | Chromium source + `out/` compile (fast ext4) |
-
-`/mnt/d` (9p) is too slow and too small for a full Chromium compile.
-
-## Layout on D:
-
-```
-D:\lowram-chromium-work\
-  lowram-chromium\                 ← this repo (git)
-  ungoogled-chromium\              ← privacy patches / domain sub
-  ungoogled-chromium-portablelinux ← Docker build recipes
-  WSL-SWAP-README.txt
-```
-
-## 1) Add 24 GB swap (do this first)
-
-**Windows `.wslconfig`** (already created at `C:\Users\rehan\.wslconfig`):
-
-```ini
-[wsl2]
-memory=6GB
-swap=24GB
-```
-
-From **PowerShell**:
-
-```powershell
-wsl --shutdown
-```
-
-Then reopen WSL. Confirm: `free -h`
-
-**Or inside WSL** (needs your sudo password):
-
-```bash
-sudo /mnt/d/lowram-chromium-work/lowram-chromium/scripts/setup-swap-24g.sh
-```
-
-## 2) Ungoogle + prepare source
-
-```bash
-source /mnt/d/lowram-chromium-work/lowram-chromium/env.sh
-./scripts/ungoogled-prepare.sh
-```
-
-This will:
-
-1. Download Chromium **lite** tarball (version pinned by ungoogled)
-2. **Prune** Google prebuilt binaries (`pruning.list`)
-3. Apply **ungoogled patches** (+ portablelinux patches)
-4. **Domain-substitute** Google hostnames out of the tree
-5. Write merged **LowRAM + ungoogled** GN args
-
-## 3) Build (many hours)
-
-**Docker (recommended)** — matches portablelinux CI:
-
-```bash
-export NINJA_JOBS=2   # required on ~8GB RAM
-./scripts/ungoogled-build-docker.sh
-```
-
-**Native** (if you have all Debian-style deps):
-
-```bash
-export NINJA_JOBS=2
-./scripts/ungoogled-build-native.sh
-```
-
-Binary: `~/chromium-lowram-build/src/out/Default/chrome`
-
-## 4) Run with extra low-RAM flags
-
-```bash
-./scripts/launch-lowram.sh ~/chromium-lowram-build/src/out/Default/chrome
-```
-
-## What “ungoogled” removes
-
-- Google web service dependencies and API keys  
-- Safe Browsing / reporting phone-home (`safe_browsing_mode=0`)  
-- Metrics, Hangouts extension, remoting, mDNS discovery fluff  
-- Domain substitution over the entire source tree  
-- Binary pruning of Google blobs  
-
-Plus **LowRAM** extras: no VR/NaCl, `symbol_level=0`, no thin LTO (avoids link OOM), runtime process caps.
-
-## Docs
-
-- [`docs/TRACKING_REMOVAL.md`](docs/TRACKING_REMOVAL.md)  
-- [`docs/MEMORY.md`](docs/MEMORY.md)  
-- [`docs/BUILD.md`](docs/BUILD.md)  
+---
 
 ## Night compile
 
 See **[NIGHT_BUILD.md](NIGHT_BUILD.md)**. Quick start:
 
 ```bash
-source env.sh
+source ./env.sh
 ./scripts/prepare-night-build.sh   # features only, no compile
 export NINJA_JOBS=2
-nohup ./scripts/ungoogled-build-docker.sh > ~/chromium-lowram-build/compile-nohup.log 2>&1 &
+nohup ./scripts/ungoogled-build-docker.sh > "${LOWRAM_BUILD}/compile-nohup.log" 2>&1 &
 ```
 
 ## Residual trackers & built-in adblock
 
-See **[work.md](work.md)** for the full kill-list (all browser-level items resolved).
+See **[work.md](work.md)** for the full kill-list (browser-level items resolved).
 
 **Settings → DNS** (`chrome://settings/dns`): default **AdGuard Parental Control** DNS-over-HTTPS; user can switch to AdGuard Default, Cloudflare, Quad9, Google, system DNS, or a custom DoH URL.
 
 **Built-in adblock** (not an extension): native `URLLoaderThrottle` + EasyList/EasyPrivacy host lists (~105k domains) shipped in `adblock/lists/`. Injected via `scripts/inject-builtin-adblock.sh`.
 
+## What this project does
+
+### Privacy / anti-tracking
+- ungoogled-chromium patches, domain substitution, binary pruning
+- Metrics, sync, Safe Browsing phone-home, Topics/Fledge disabled by default
+- Empty Google API keys in GN args
+
+### Low-RAM
+- GN args for smaller/official-ish build without ThinLTO/CFI OOM risk
+- Runtime: low-end device mode, process limits, Memory Saver
+
+### Built-in DNS settings
+- Sidebar **DNS** tab with selectable DoH providers
+
+---
+
+## Layout
+
+```
+config/          GN args, policies
+flags/           runtime CLI flags
+adblock/         built-in adblock engine + filter lists
+settings/        extra Settings UI (DNS page)
+patches/         privacy / lowmem patch series
+scripts/         prepare, inject, build, launch
+third_party/     ungoogled-chromium (+ portablelinux) submodules
+docs/            BUILD, MEMORY, TRACKING_REMOVAL
+```
+
+Set build location (optional):
+
+```bash
+export LOWRAM_BUILD="$HOME/chromium-lowram-build"   # default
+source ./env.sh
+```
+
+Build tree should live on a **fast local filesystem** with enough free space (not a slow network/9p mount if you can avoid it).
+
+---
+
+## Quick start (existing Chromium binary — no compile)
+
+```bash
+./scripts/launch-lowram.sh /path/to/chromium
+```
+
+Optional policies (Linux):
+
+```bash
+sudo mkdir -p /etc/chromium/policies/managed
+sudo cp config/policies-lowram.json /etc/chromium/policies/managed/lowram.json
+```
+
+---
+
+## Full build
+
+```bash
+source ./env.sh
+./scripts/prepare-night-build.sh
+export NINJA_JOBS=2   # use low parallelism on ≤8–16 GB RAM
+./scripts/ungoogled-build-docker.sh
+```
+
+Binary: `$LOWRAM_SRC/out/Default/chrome`
+
+Requirements (typical): large free disk, multi-core CPU, 8 GB+ RAM with swap (24 GB swap recommended on low-RAM hosts).
+
+---
+
 ## Status
 
 | Step | Status |
 |------|--------|
-| Fork chromium → rehandxtr/chromium | Done |
-| Move packaging → D: | Done |
-| Vendor ungoogled + portablelinux | Done |
-| 24GB swap | Done |
-| Prepare/ungoogled source tree | Done (local) |
-| Full compile (local) | **In progress** (`~/chromium-lowram-build/compile.log`) |
-| GitHub Actions multi-part build | **Actions → Build LowRAM Chromium → Run workflow** |
+| ungoogled pipeline + patches | Ready |
+| Built-in adblock | Ready |
+| Settings → DNS (AdGuard Parental default) | Ready |
+| Low-RAM / privacy flags & policies | Ready |
+| Full compile | Run when ready — see NIGHT_BUILD.md |
 
-## License
+## Disclaimer
 
-Packaging: Apache-2.0. Chromium/ungoogled: BSD-style (see their trees).
+Not affiliated with Google or the Chromium authors. Do not brand binaries as “Chrome”.
