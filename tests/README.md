@@ -14,7 +14,7 @@
 |------|--------|
 | Layout | Critical files exist |
 | Shell | `bash -n` on all `scripts/*.sh` |
-| Python | Adblock lists, DNS providers, Memory Tools page structure |
+| Python | Adblock, DNS, Memory Tools, Workspaces page structure |
 | Paths | No personal absolute paths in packaging files |
 | Flags/policies | DoH not disabled, metrics off, low-RAM GN args |
 | Inject dry-run | If `$LOWRAM_SRC` or `~/chromium-lowram-build/src` exists |

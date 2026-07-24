@@ -124,3 +124,13 @@ Everything else on this list is addressed in-repo.
 | F2 | Tab hibernation + manual control | [x] Hibernate inactive / per-tab |
 | F3 | Per-tab CPU / RAM table | [x] Live refresh via PerformanceHandler |
 | F4 | Default Memory Saver aggressive | [x] prefs default when patch matches |
+
+
+## G. Workspaces & sessions
+
+| ID | Item | Status |
+|----|------|--------|
+| G1 | Workspaces FE/BE/Research | [x] Settings → Workspaces |
+| G2 | Save/restore tab sessions per space | [x] handler + prefs |
+| G3 | Instant restore after crash | [x] session.restore_on_startup=LAST |
+| G4 | Multiple profile support | [x] list + profile picker |

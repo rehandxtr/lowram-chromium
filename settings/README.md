@@ -26,3 +26,12 @@ Built-in (not an extension):
 3. **Per-tab CPU / RAM** — live table (private memory footprint + process CPU %)
 
 Injected by `scripts/inject-memory-tools.sh`.
+
+
+## Workspaces tab (`chrome://settings/workspaces`)
+
+1. **FE / BE / Research spaces** — save & restore tab sessions per workspace  
+2. **Instant restore after crash** — default Continue where you left off  
+3. **Multiple profiles** — list profiles + open profile manager  
+
+Injected by `scripts/inject-workspaces.sh`.

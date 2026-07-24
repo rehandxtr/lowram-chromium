@@ -36,6 +36,8 @@ nohup ./scripts/ungoogled-build-docker.sh > "${LOWRAM_BUILD}/compile-nohup.log" 
 
 See **[work.md](work.md)** for the full kill-list (browser-level items resolved).
 
+**Settings → Workspaces** (`chrome://settings/workspaces`): FE / BE / Research session spaces, instant crash restore, multi-profile manager.
+
 **Settings → Memory Tools** (`chrome://settings/memoryTools`): lightweight architecture presets, tab hibernation with manual control, per-tab CPU/RAM.
 
 **Settings → DNS** (`chrome://settings/dns`): default **AdGuard Parental Control** DNS-over-HTTPS; user can switch to AdGuard Default, Cloudflare, Quad9, Google, system DNS, or a custom DoH URL.

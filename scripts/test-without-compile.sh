@@ -53,6 +53,8 @@ REQUIRED=(
   adblock/chromium/lowram_adblock/lowram_adblock_service.cc
   settings/dns_page/dns_page.ts
   settings/memory_tools_page/memory_tools_page.ts
+  settings/workspaces_page/workspaces_page.ts
+  scripts/inject-workspaces.sh
   scripts/inject-builtin-adblock.sh
   scripts/inject-dns-settings.sh
   scripts/inject-memory-tools.sh
@@ -81,7 +83,7 @@ done < <(find "$ROOT/scripts" -name '*.sh' -print0 2>/dev/null)
 # ---------- 3) Python unit tests ----------
 section "3/7 Python unit tests (adblock / DNS / memory tools)"
 if command -v python3 >/dev/null 2>&1; then
-  for t in tests/test_adblock_rules.py tests/test_dns_providers.py tests/test_memory_tools_page.py; do
+  for t in tests/test_adblock_rules.py tests/test_dns_providers.py tests/test_memory_tools_page.py tests/test_workspaces_page.py; do
     if python3 "$ROOT/$t" 2>/tmp/lowram-test-py.err; then
       ok "$t"
     else
@@ -174,12 +176,20 @@ if [[ -n "${SRC:-}" && -d "$SRC/chrome/browser" ]]; then
     bad "inject-memory-tools.sh"
     tail -15 /tmp/lowram-inject-mem.log | sed 's/^/         /'
   fi
+  if "$ROOT/scripts/inject-workspaces.sh" "$SRC" >/tmp/lowram-inject-ws.log 2>&1; then
+    ok "inject-workspaces.sh"
+  else
+    bad "inject-workspaces.sh"
+    tail -15 /tmp/lowram-inject-ws.log | sed 's/^/         /'
+  fi
 
   # Verify injection markers
   checks=(
     "chrome/browser/lowram_adblock/lowram_adblock_throttle.cc:LowramAdblockThrottle source"
     "chrome/browser/resources/settings/dns_page/dns_page.ts:DNS page"
     "chrome/browser/resources/settings/memory_tools_page/memory_tools_page.ts:Memory Tools page"
+    "chrome/browser/resources/settings/workspaces_page/workspaces_page.ts:Workspaces page"
+    "chrome/browser/ui/webui/settings/lowram_workspaces_handler.cc:Workspaces handler"
   )
   for c in "${checks[@]}"; do
     path="${c%%:*}"
@@ -207,6 +217,20 @@ if [[ -n "${SRC:-}" && -d "$SRC/chrome/browser" ]]; then
     ok "Memory Tools C++ handlers in performance_handler.cc"
   else
     bad "getTabResourceStats missing in performance_handler.cc"
+  fi
+
+  if grep -q 'LowramWorkspacesHandler' \
+      "$SRC/chrome/browser/ui/webui/settings/settings_ui.cc" 2>/dev/null; then
+    ok "Workspaces handler registered in settings_ui.cc"
+  else
+    bad "LowramWorkspacesHandler not registered in settings_ui.cc"
+  fi
+
+  if grep -q 'LowRAM instant restore\|return SessionStartupPref::LAST' \
+      "$SRC/chrome/browser/prefs/session_startup_pref.cc" 2>/dev/null; then
+    ok "Instant restore default (LAST session) in session_startup_pref.cc"
+  else
+    bad "session_startup_pref default LAST not applied"
   fi
 
   if grep -q '""//' "$SRC/chrome/browser/BUILD.gn" 2>/dev/null; then

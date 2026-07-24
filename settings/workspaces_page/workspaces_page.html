@@ -1,0 +1,174 @@
+<style include="cr-shared-style settings-shared">
+  .space-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    padding: 12px 20px 20px;
+  }
+  .space-card {
+    border: 1px solid var(--cr-separator-color);
+    border-radius: 8px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 140px;
+  }
+  .space-card.active {
+    border-color: var(--google-blue-500);
+    box-shadow: 0 0 0 1px var(--google-blue-500);
+  }
+  .space-kind {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--cr-secondary-text-color);
+  }
+  .space-name {
+    font-size: 1.05rem;
+    font-weight: 500;
+  }
+  .space-meta {
+    font-size: 0.8125rem;
+    color: var(--cr-secondary-text-color);
+    flex: 1;
+  }
+  .space-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 20px 4px;
+  }
+  .url-list {
+    font-size: 0.75rem;
+    color: var(--cr-secondary-text-color);
+    max-height: 4.5em;
+    overflow: hidden;
+  }
+  .pill {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 0.7rem;
+    background: var(--google-grey-200);
+  }
+  @media (prefers-color-scheme: dark) {
+    .pill { background: var(--google-grey-700); }
+  }
+  .pill.fe { background: #e8f0fe; color: #1967d2; }
+  .pill.be { background: #e6f4ea; color: #137333; }
+  .pill.research { background: #fef7e0; color: #b06000; }
+</style>
+
+<!-- Instant restore -->
+<settings-section page-title="Instant restore after crash"
+    class="cr-centered-card-container">
+  <div class="cr-row first">
+    <div class="flex cr-padded-text">
+      <div>Session recovery</div>
+      <div class="secondary">
+        After a crash or unclean exit, LowRAM Chromium reopens your last
+        windows and tabs immediately. Uses Chromium session restore
+        (Continue where you left off).
+      </div>
+    </div>
+  </div>
+  <settings-toggle-button class="hr"
+      pref="{{prefs.lowram.instant_restore_enabled}}"
+      label="Instant restore after crash"
+      sub-label="Keep this on so sessions come back without a prompt"
+      on-change="onInstantRestoreToggle_">
+  </settings-toggle-button>
+  <div class="cr-row">
+    <div class="flex cr-padded-text secondary">
+      Status: [[restoreStatus_]]
+    </div>
+    <cr-button on-click="onApplyInstantRestore_">Apply restore settings</cr-button>
+  </div>
+</settings-section>
+
+<!-- Multiple profiles -->
+<settings-section page-title="Multiple profiles"
+    class="cr-centered-card-container">
+  <div class="cr-row first">
+    <div class="flex cr-padded-text">
+      <div>Browser profiles</div>
+      <div class="secondary">
+        Each Chrome profile has its own cookies, extensions, and session.
+        Map workspaces to profiles (FE / BE / Research) for full isolation.
+      </div>
+    </div>
+  </div>
+  <div class="toolbar">
+    <cr-button class="action-button" on-click="onOpenProfilePicker_">
+      Open profile manager
+    </cr-button>
+    <cr-button on-click="onRefreshProfiles_">Refresh profile list</cr-button>
+  </div>
+  <div class="cr-row">
+    <div class="flex">
+      <template is="dom-repeat" items="[[profiles_]]">
+        <div class="cr-padded-text">
+          <span class="pill">[[item.name]]</span>
+          <span class="secondary"> · [[item.path]]</span>
+          <span class="secondary" hidden$="[[!item.isActive]]"> · active</span>
+        </div>
+      </template>
+      <div class="secondary" hidden$="[[profiles_.length]]">
+        No profiles listed yet (handler may need a build). Use Profile manager.
+      </div>
+    </div>
+  </div>
+</settings-section>
+
+<!-- Workspaces -->
+<settings-section page-title="Workspaces session manager"
+    class="cr-centered-card-container">
+  <div class="cr-row first">
+    <div class="flex cr-padded-text">
+      <div>Spaces for FE · BE · Research</div>
+      <div class="secondary">
+        Save and restore tab sets per workspace. Default spaces: Frontend (FE),
+        Backend (BE), and Research. Switch space → loads that session’s URLs.
+      </div>
+    </div>
+  </div>
+  <div class="toolbar">
+    <cr-button class="action-button" on-click="onSaveActiveWorkspace_">
+      Save current tabs to active workspace
+    </cr-button>
+    <cr-button on-click="onAddCustomWorkspace_">Add custom workspace</cr-button>
+    <cr-button on-click="onRefreshWorkspaces_">Refresh</cr-button>
+  </div>
+  <div class="cr-row">
+    <div class="secondary">[[workspaceStatus_]]</div>
+  </div>
+
+  <div class="space-grid">
+    <template is="dom-repeat" items="[[workspaces_]]">
+      <div class$="space-card [[item.activeClass]]">
+        <div>
+          <span class$="pill [[item.space]]">[[item.spaceLabel]]</span>
+        </div>
+        <div class="space-name">[[item.name]]</div>
+        <div class="space-meta">
+          [[item.tabCount]] tab(s)
+          <span hidden$="[[!item.profileName]]"> · profile: [[item.profileName]]</span>
+          <div class="url-list">[[item.urlPreview]]</div>
+        </div>
+        <div class="space-actions">
+          <cr-button class="action-button" on-click="onActivateWorkspace_">
+            Switch to
+          </cr-button>
+          <cr-button on-click="onSaveToWorkspace_">Save here</cr-button>
+          <cr-button on-click="onRestoreWorkspace_">Restore tabs</cr-button>
+        </div>
+      </div>
+    </template>
+  </div>
+</settings-section>
